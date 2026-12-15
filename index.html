@@ -188,7 +188,7 @@ html,body{margin:0}
 <div id="app" hidden>
 
 <header class="photo">
- <img src="icons/header.jpg" width="2244" height="942" alt="Eine ältere Frau sitzt aufrecht auf einem Holzstuhl in einem hellen, ruhigen Raum mit Fenster und Pflanze">
+ <img id="heroImg" src="icons/start-wide.jpg" width="2244" height="942" alt="Eine ältere Frau sitzt aufrecht auf einem Holzstuhl in einem hellen, ruhigen Raum mit Fenster und Pflanze">
  <div class="topbar"><span id="who"></span><button id="logout" type="button">Abmelden</button></div>
  <div class="ov"><div class="ovin">
   <div class="banner" id="demo" hidden>Testmodus: Die Anmeldung ist noch nicht eingerichtet. Häkchen werden nur auf diesem Gerät gespeichert.</div>
@@ -531,6 +531,9 @@ function renderWeeks(){
   Array.from({length:7},(_,i)=>{const d=w[2]+i,all=['m','t','a'].every(s=>done[d+s]);
    return `<button data-d="${d}" class="${d===day?'on':''} ${all?'done':''} ${d===td?'today':''}" aria-label="Tag ${d}, ${fLong(d)}${d===td?', heute':''}${all?', erledigt':''}"><span class="dn">${i+1}</span><span class="dd">${dOf(d).toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}</span><span class="dd">${dOf(d).getDate()}.</span></button>`}).join('')}</div></div>`).join('');
  const n=Object.values(done).filter(Boolean).length;
+ /* Kopfbild wächst mit: die Pflanze wird größer, wenn Woche 1 geschafft ist */
+ const wk=w=>Array.from({length:7},(_,i)=>w*7-6+i).every(d=>['m','t','a'].every(k=>done[d+k]));
+ const img=wk(1)?'icons/week1.jpg':'icons/start-wide.jpg';const hi=document.getElementById('heroImg');if(hi&&!hi.src.endsWith(img))hi.src=img;
  document.getElementById('ptxt').textContent=`${n} von 63 Einheiten erledigt`;
  document.getElementById('pbar').style.width=(n/63*100)+'%';
 }
