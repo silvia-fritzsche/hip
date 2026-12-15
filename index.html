@@ -94,14 +94,20 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .foot2{background:var(--soft)}.foot2 .foot{margin:.2em 0}
 dialog#overDlg{width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:22px;padding:clamp(18px,3vw,30px);background:var(--soft);color:var(--ink);overflow:auto}
 dialog#overDlg::backdrop{background:rgba(20,24,32,.55)}
-dialog#sessDlg{width:min(1200px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:none;border:0;border-radius:22px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog#sessDlg{width:min(1400px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:none;border:0;border-radius:22px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog#sessDlg[open]{display:flex;flex-direction:column}
 dialog#sessDlg::backdrop{background:rgba(20,24,32,.6)}
 .sdHead{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,28px);border-bottom:1px solid var(--line);background:var(--field)}
 .sdHead .seIc svg{width:44px;height:44px}.sdHt{flex:1}.sdHt h2{margin:0;font-size:clamp(22px,3vw,30px)}.sdHt small{color:var(--mut);font-size:15px}
-.sdBody{flex:1;overflow:auto;padding:clamp(14px,3vw,28px);display:grid;gap:20px;align-content:start;background:var(--soft)}
-.sdFoot{padding:12px clamp(14px,3vw,28px) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
-.sdFoot .main2{margin:0 0 0 auto;min-width:min(100%,320px)}.main2.ok{background:var(--arr)}
+.sdBody{flex:1;overflow:auto;padding:clamp(14px,3vw,32px);background:var(--bg)}
+.sdBody .ue{border:0;padding:0;background:none}
+.sdFoot{display:flex;align-items:center;gap:12px;padding:12px clamp(14px,3vw,28px) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.sdFoot .main2{margin:0;min-width:min(60%,280px)}
+.nav2{font:800 20px Nunito,sans-serif;min-height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.nav2.fwd{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav2[hidden],.sdFoot [hidden]{display:none!important}
+.dots{flex:1;display:flex;justify-content:center;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--op)}
+.sdPrevGhost{visibility:hidden}.main2.ok{background:var(--arr)}
 .num{display:block;width:100%;font:700 14px Nunito,sans-serif;color:var(--mut)}
 .dose{font:800 18px Nunito,sans-serif;color:var(--op)}
 .where{margin:0 0 8px;color:var(--mut);font-size:15px}
@@ -150,7 +156,12 @@ html,body{margin:0}
 .days .dd{font:600 11.5px Nunito,sans-serif;opacity:.85;margin-top:2px;white-space:nowrap}.days .dn{margin-bottom:1px}
 .days button.today{box-shadow:0 0 0 3px var(--arr)}
 .date{display:block;font:600 17px "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-top:4px}
-.stage.hasv svg{width:min(60%,300px);margin-top:10px}
+.stage{display:flex;flex-direction:column;align-items:flex-start}
+.stage video,.stage svg{width:100%}
+.stage video{order:1}.stage .pause{order:2;margin-top:12px}.stage .cap{order:3}.stage svg{order:0}
+.stage.hasv svg{order:4;width:min(60%,300px);margin-top:6px}
+.nav2{white-space:nowrap}
+@media(max-width:520px){.dots{display:none}.sdFoot{justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -186,7 +197,7 @@ html,body{margin:0}
 <dialog id="sessDlg" aria-labelledby="sdT">
  <div class="sdHead"><span class="seIc" id="sdIc"></span><div class="sdHt"><h2 id="sdT"></h2><small id="sdSub"></small></div><button class="x" type="button" id="sdClose" aria-label="Schließen">×</button></div>
  <div class="sdBody" id="sdBody"></div>
- <div class="sdFoot"><button class="main2" type="button" id="sdDone">Einheit erledigt</button></div>
+ <div class="sdFoot"><button class="nav2" type="button" id="sdPrev">‹ zurück</button><span class="dots" id="sdDots" aria-hidden="true"></span><button class="nav2 fwd" type="button" id="sdNext">weiter ›</button><button class="main2" type="button" id="sdDone">Einheit erledigt</button></div>
 </dialog>
 <dialog id="info" aria-labelledby="infoT">
  <div class="dlgHead"><h2 id="infoT">Bevor es losgeht</h2><button class="x" type="button" id="infoClose" aria-label="Schließen">×</button></div>
@@ -526,7 +537,7 @@ function renderDay(){
   return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${sub}, ca. 10 Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
 }
 const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top">${n?`<span class="num">Übung ${n} von ${of}</span>`:''}<h3>${u.name}${dose&&u.s===day&&day>1?'<span class="new">neu</span>':''}</h3>${dose?`<span class="dose">${dose}</span>`:`<span class="tag">${u.where} · ab Tag ${u.s}</span>`}</div>
- <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap"><b>▶</b><span>Zum Abspielen auf „Abspielen“ tippen</span></figcaption><button class="pause" type="button" aria-pressed="false">▶ Abspielen</button></figure>
+ <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" hidden><b></b><span></span></figcaption><button class="pause" type="button" aria-pressed="false">▶ Abspielen</button></figure>
  <div class="how">${dose?`<p class="where">${u.where}</p>`:''}<ol>${u.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`;
 function wire(root){root.querySelectorAll('video').forEach(v=>{
  if(v.dataset.w)return;v.dataset.w=1;
@@ -548,13 +559,13 @@ function state(u,t){const tm=T[u.id],n=u.f.length,cyc=tm[n];const tt=t%cyc;let i
 const playing=new Set(),clocks=new Map(),curStep=new Map();let last=0,lastDraw=0,running=false;
 const uOf=a=>byId[a.dataset.ue];
 const vidOf=a=>{const v=a.querySelector('video');return v&&v.dataset.ok?v:null};
-const setCap=(a,b,t)=>{const c=a.querySelector('.cap');if(c){c.querySelector('b').textContent=b;c.querySelector('span').textContent=t}};
+const setCap=(a,b,t)=>{const c=a.querySelector('.cap');if(c){c.hidden=!t;c.querySelector('b').textContent=b;c.querySelector('span').textContent=t}};
 function drawEl(a){const u=uOf(a),st=state(u,clocks.get(a)||0);
  const g=a.querySelector('svg .dyn');if(g)g.innerHTML=fig(st.p)+(u.f[st.i].x||'');
  if(curStep.get(a)!==st.i){curStep.set(a,st.i);setCap(a,st.i+1,u.f[st.i].c);a.querySelectorAll('.how li').forEach((li,j)=>li.classList.toggle('on',j===st.i))}}
 function idleEl(a){const u=uOf(a),f=u.f[1];curStep.delete(a);
  const g=a.querySelector('svg .dyn');if(g)g.innerHTML=fig(f.p)+(f.x||'');
- setCap(a,'▶','Zum Abspielen auf „Abspielen“ tippen');a.querySelectorAll('.how li').forEach(li=>li.classList.remove('on'))}
+ setCap(a,'','');a.querySelectorAll('.how li').forEach(li=>li.classList.remove('on'))}
 function loop(ts){const dt=Math.min(100,ts-last);last=ts;
  for(const a of playing)clocks.set(a,(clocks.get(a)||0)+dt);
  if(ts-lastDraw>33){playing.forEach(drawEl);lastDraw=ts}
@@ -590,8 +601,16 @@ document.getElementById('next').addEventListener('click',()=>go(day+1));
 const SD=document.getElementById('sessDlg');let curS=null;
 function openSession(k){const P=plan(day).find(x=>x[0]===k);if(!P)return;curS=k;const [,t,sub,ids]=P;
  document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`${t} · Tag ${day}`;document.getElementById('sdSub').textContent=`${fLong(day)} · ${sub}, ca. 10 Minuten`;
- const body=document.getElementById('sdBody');body.innerHTML=ids.map((id,i)=>card(byId[id],byId[id].u(reps(byId[id],day)),i+1,ids.length)).join('');wire(body);body.scrollTop=0;
- sdBtn();try{SD.showModal()}catch(e){SD.setAttribute('open','')}}
+ const body=document.getElementById('sdBody');body.innerHTML=ids.map((id,i)=>card(byId[id],byId[id].u(reps(byId[id],day)),i+1,ids.length)).join('');wire(body);
+ sdN=ids.length;show(0);try{SD.showModal()}catch(e){SD.setAttribute('open','')}}
+let sdI=0,sdN=0;
+function show(i){stopAll();sdI=Math.max(0,Math.min(sdN-1,i));const b=document.getElementById('sdBody');
+ [...b.children].forEach((c,j)=>c.hidden=j!==sdI);b.scrollTop=0;
+ document.getElementById('sdPrev').classList.toggle('sdPrevGhost',sdI===0);
+ const last=sdI===sdN-1;document.getElementById('sdNext').hidden=last;document.getElementById('sdDone').hidden=!last;
+ document.getElementById('sdDots').innerHTML=Array.from({length:sdN},(_,j)=>`<i class="${j===sdI?'on':''}"></i>`).join('');sdBtn()}
+document.getElementById('sdPrev').addEventListener('click',()=>show(sdI-1));
+document.getElementById('sdNext').addEventListener('click',()=>show(sdI+1));
 function sdBtn(){const ok=done[day+curS];const b=document.getElementById('sdDone');b.textContent=ok?'Erledigt ✓ (zurücknehmen)':'Einheit erledigt';b.classList.toggle('ok',!!ok)}
 function setDone(k,v){done[k]=v;pending[k]=v;save();renderWeeks();renderDay();push()}
 document.getElementById('sess').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)openSession(b.dataset.s)});
