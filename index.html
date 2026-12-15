@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hüft-Übungen</title>
+<meta name="description" content="Persönlicher 21-Tage-Übungsplan nach Hüft-OP">
+<meta name="theme-color" content="#ffd7ba">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hüfte">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#13161d);--ink:light-dark(#1f2a3d,#eef1f7);--mut:light-dark(#596377,#a9b2c2);
+--field:light-dark(#ffd7ba,#3b2a2c);--card:light-dark(#fff,#1c212c);--soft:light-dark(#fff3ea,#211d22);--line:light-dark(#efdccc,#2f3645);
+--fig:light-dark(#26385c,#d3ddf2);--far:light-dark(#aab7cf,#5a6680);--op:light-dark(#e0502f,#ff7c5c);--arr:light-dark(#11806f,#4fd1bd);
+--bed:light-dark(#cfe1ef,#2b3a54);--pillow:light-dark(#f4f8fc,#46557a);--wood:light-dark(#b98552,#8d6743);--floor:light-dark(#efe1d1,#262b37);
+--sky:light-dark(#bfe3f7,#24345a);--sun:light-dark(#ffb52e,#f3e7b0);--warn:light-dark(#fff1d6,#33291a);--warnb:light-dark(#f0b54a,#9a7425)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800;margin-bottom:.4em}
+h3{font-size:22px;font-weight:800}
+p{margin:.4em 0}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:var(--field);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lead{font-size:20px;max-width:34em}
+.keys{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:22px}
+.keys div{font-size:15px;color:var(--mut)}
+.keys b{display:block;font:800 34px/1 Nunito,sans-serif;color:var(--ink)}
+.art svg{width:100%;height:auto;display:block}
+.safe{background:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.box ul{margin:.4em 0 0;padding-left:1.1em}.box li{margin:.3em 0}
+.alarm{background:var(--warn);border-color:var(--warnb)}
+.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:10px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.wk p{color:var(--mut);font-size:16px;margin:.3em 0 .8em}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{font:700 18px Nunito,sans-serif;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.days button.on{background:var(--op);border-color:var(--op);color:#fff}
+.days button.done::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--arr)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--arr);outline-offset:2px}
+.prog{display:flex;align-items:center;gap:14px;margin:22px 0 6px;font-size:16px;color:var(--mut)}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--arr)}
+.dayhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 14px}
+.nav{display:flex;gap:8px}
+.nav button{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.se{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column}
+.se header{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.se header svg{width:44px;height:44px;flex:none}
+.se header small{display:block;color:var(--mut);font-size:15px}
+.ex{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.ex svg{width:92px;height:auto;border-radius:10px;background:var(--soft)}
+.ex b{display:block;font-size:17px}
+.ex span{color:var(--mut);font-size:16px}
+.new{font:700 12px Nunito,sans-serif;background:var(--arr);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px;font-weight:700;cursor:pointer;min-height:44px}
+.chk input{width:26px;height:26px;accent-color:var(--arr)}
+.lib{display:grid;gap:22px}
+.ue{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,26px);scroll-margin-top:20px}
+.ue .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:12px}
+.tag{font-size:15px;color:var(--mut)}
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.stage{margin:0}
+.stage svg{width:100%;height:auto;display:block;border-radius:16px;background:var(--soft);cursor:pointer}
+.cap{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:18px;font-weight:700;min-height:28px}
+.cap b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--op);color:#fff;font:800 15px/28px Nunito,sans-serif;text-align:center}
+.how ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s}
+.how li{counter-increment:s;display:flex;gap:10px;padding:8px 10px;border-radius:12px;transition:background .3s}
+.how li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);font:800 14px/26px Nunito,sans-serif;text-align:center;transition:background .3s}
+.how li.on{background:var(--soft)}.how li.on::before{background:var(--op);color:#fff}
+.pause{font:800 18px Nunito,sans-serif;min-height:52px;padding:0 24px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+@media(prefers-reduced-motion:reduce){.how li,.how li::before{transition:none}}
+.tip{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:16px;color:var(--mut);margin-bottom:18px}
+.legend i{display:inline-block;width:26px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.foot{font-size:15px;color:var(--mut)}
+@media(max-width:760px){.hero .in{grid-template-columns:1fr}.play{grid-template-columns:1fr}}
+html,body{margin:0}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+#auth{min-height:100vh;display:grid;place-items:center;background:var(--field);padding:24px max(5vw,16px)}
+.login{background:var(--card);border-radius:24px;padding:clamp(22px,5vw,36px);width:min(100%,440px);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.login h1{font-size:34px;margin-bottom:6px}.login p{color:var(--mut);margin:0 0 18px}
+.login label{display:block;font-weight:700;margin:14px 0 6px}
+.login input{width:100%;font:18px "Atkinson Hyperlegible",sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.login button.main{width:100%;margin-top:20px;font:800 20px Nunito,sans-serif;min-height:56px;border:0;border-radius:16px;background:var(--op);color:#fff;cursor:pointer}
+.login button.link{background:none;border:0;color:var(--arr);font:700 16px "Atkinson Hyperlegible",sans-serif;margin-top:14px;cursor:pointer;min-height:44px;padding:0}
+.msg{margin-top:14px;font-size:16px;min-height:1.2em}.msg.err{color:var(--op)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--mut);margin-bottom:18px}
+.topbar button{font:700 15px Nunito,sans-serif;min-height:40px;padding:0 14px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.banner{background:var(--warn);border:1px solid var(--warnb);border-radius:14px;padding:10px 14px;font-size:15px;margin-bottom:16px}
+.stage video{width:100%;height:auto;display:block;border-radius:16px;background:#000;aspect-ratio:16/9;object-fit:cover}
+</style>
+</head>
+<body>
+<div id="auth" hidden>
+ <form class="login" id="loginForm">
+  <h1>Hüft-Übungen</h1>
+  <p id="authLead">Bitte mit E-Mail und Passwort anmelden.</p>
+  <div id="loginFields">
+   <label for="email">E-Mail</label><input id="email" type="email" autocomplete="username" required>
+   <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required>
+  </div>
+  <div id="newPwFields" hidden>
+   <label for="pw2">Neues Passwort</label><input id="pw2" type="password" autocomplete="new-password" minlength="8">
+  </div>
+  <button class="main" id="authBtn" type="submit">Anmelden</button>
+  <button class="link" id="forgot" type="button">Passwort vergessen?</button>
+  <div class="msg" id="authMsg" role="status"></div>
+ </form>
+</div>
+<div id="app" hidden>
+
+<section class="band hero"><div class="in">
+ <div>
+  <div class="topbar"><span id="who"></span><button id="logout" type="button">Abmelden</button></div>
+  <div class="banner" id="demo" hidden>Testmodus: Die Anmeldung ist noch nicht eingerichtet. Häkchen werden nur auf diesem Gerät gespeichert.</div>
+  <h1>Hüft-Übungsplan für 21 Tage</h1>
+  <p class="lead">Für die Zeit bis zur nächsten Physiotherapie, acht Monate nach dem neuen Hüftgelenk und nach einer längeren Pause. Dreimal am Tag zehn Minuten: morgens im Bett, mittags im Sitzen, abends am Stuhl. Es geht ganz leicht los und wird jeden zweiten Tag ein kleines bisschen mehr.</p>
+  <div class="keys"><div><b>21</b>Tage</div><div><b>3 × 10</b>Minuten am Tag</div><div><b>14</b>Übungen mit Video</div></div>
+ </div>
+ <div class="art" id="hero"></div>
+</div></section>
+
+<section class="band safe"><div class="in">
+ <h2>Bevor es losgeht</h2>
+ <div class="cols">
+  <div class="box"><h3>So wird geübt</h3><ul>
+   <li>Ein kurzer Anruf beim Hausarzt vorab ist sinnvoll, gerade nach der Pause.</li>
+   <li>Langsam üben und ruhig weiteratmen, nie die Luft anhalten.</li>
+   <li>Leichtes Ziehen ist in Ordnung. Bei Schmerzen aufhören und am nächsten Tag mit den Zahlen vom Vortag weitermachen.</li>
+   <li>Ein schlechter Tag? Den Tag einfach wiederholen, statt weiterzugehen.</li>
+  </ul></div>
+  <div class="box"><h3>Das braucht ihr</h3><ul>
+   <li>Einen festen Stuhl mit Armlehnen, der nicht rollt, am besten an der Wand</li>
+   <li>Ein zusammengerolltes Handtuch</li>
+   <li>Feste Hausschuhe oder Turnschuhe</li>
+   <li>Im Stehen immer festhalten und am Anfang jemanden dabei haben</li>
+  </ul></div>
+  <div class="box"><h3>Das kommt bewusst nicht vor</h3><ul>
+   <li>Die Beine überkreuzen</li>
+   <li>Die Hüfte stark beugen, zum Beispiel auf sehr niedrigen Sitzen</li>
+   <li>Das Bein nach innen drehen</li>
+  </ul><p class="foot">Diese Verbote sind nach acht Monaten meist aufgehoben. Nach der Pause lässt der Plan sie trotzdem weg.</p></div>
+  <div class="box alarm"><h3>Sofort zum Arzt</h3><ul>
+   <li>Plötzlich starker Schmerz in der Hüfte, oder das Bein wirkt kürzer oder verdreht</li>
+   <li>Hüfte rot, heiß, geschwollen oder Fieber</li>
+   <li>Wade dick, warm und schmerzhaft</li>
+   <li>Atemnot oder Brustschmerz: Notruf <b>112</b></li>
+  </ul></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="in">
+ <h2>Tag auswählen</h2>
+ <div class="weeks" id="weeks"></div>
+ <div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div>
+ <div class="dayhead"><h2 id="dtitle" style="margin:0"></h2><div class="nav"><button id="prev">‹ Vortag</button><button id="next">Nächster Tag ›</button></div></div>
+ <div class="sess" id="sess"></div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="in">
+ <h2>Alle Übungen</h2>
+ <div class="legend"><span><i style="background:var(--op)"></i>operiertes Bein</span><span><i style="background:var(--far)"></i>anderes Bein</span><span><i style="background:var(--arr)"></i>Bewegungsrichtung</span></div>
+ <p class="foot" style="margin:-6px 0 18px">Beim Abspielen liest eine Männerstimme die Anleitung einmal vor. Am iPhone den Lautlos-Schalter an der Seite ausschalten und den Ton lauter stellen.</p>
+ <div class="lib" id="lib"></div>
+ <p class="foot" style="margin-top:24px">Dieser Plan ersetzt keine Physiotherapie. Zeigt ihn der Physiotherapeutin, sobald die Praxis wieder offen ist, dann kann sie ihn anpassen.</p>
+</div></section>
+
+</div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+{
+const r1=v=>Math.round(v*10)/10;
+const ln=(pts,c,w)=>`<polyline points="${pts.map(p=>r1(p[0])+','+r1(p[1])).join(' ')}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function fig(p){
+ let s='';
+ if(p.e2)s+=ln([p.s2||p.n,p.e2,p.m2],'far',6);
+ if(p.k2)s+=ln([p.w2||p.w,p.k2,p.a2,p.t2],'far',8);
+ s+=ln([p.n,p.w],'fig',p.tw||13);
+ s+=`<circle cx="${p.h[0]}" cy="${p.h[1]}" r="9" fill="var(--fig)"/>`;
+ s+=ln([p.w1||p.w,p.k1,p.a1,p.t1],'op',8);
+ if(p.e1)s+=ln([p.s1||p.n,p.e1,p.m1],'fig',6);
+ return s;
+}
+function ar(x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1),L=7;
+ const q=d=>r1(x2-L*Math.cos(a+d))+','+r1(y2-L*Math.sin(a+d));
+ return `<line x1="${x1}" y1="${y1}" x2="${r1(x2-3*Math.cos(a))}" y2="${r1(y2-3*Math.sin(a))}" stroke="var(--arr)" stroke-width="3.2" stroke-linecap="round"/><polygon points="${x2},${y2} ${q(.5)} ${q(-.5)}" fill="var(--arr)"/>`}
+const glow=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--op)" opacity=".28"/>`;
+const txt=(x,y,t)=>`<text x="${x}" y="${y}" font-size="9" font-family="Atkinson Hyperlegible,sans-serif" fill="var(--mut)">${t}</text>`;
+const W='fill="var(--wood)"';
+const FL=`<rect x="0" y="119" width="200" height="11" fill="var(--floor)"/>`;
+const SC={
+ bed:`<rect x="0" y="119" width="200" height="11" fill="var(--floor)"/><rect x="18" y="89" width="168" height="12" rx="5" fill="var(--bed)"/><rect x="24" y="101" width="6" height="18" ${W}/><rect x="174" y="101" width="6" height="18" ${W}/><ellipse cx="46" cy="90" rx="17" ry="5" fill="var(--pillow)"/>`,
+ top:`<rect x="12" y="26" width="176" height="80" rx="8" fill="var(--bed)"/><ellipse cx="32" cy="65" rx="9" ry="21" fill="var(--pillow)"/>`,
+ chair:FL+`<rect x="64" y="44" width="7" height="51" rx="3" ${W}/><rect x="64" y="88" width="50" height="7" rx="3" ${W}/><rect x="66" y="95" width="5" height="24" ${W}/><rect x="106" y="95" width="5" height="24" ${W}/>`,
+ chairR:FL+`<rect x="114" y="44" width="7" height="51" rx="3" ${W}/><rect x="114" y="88" width="44" height="7" rx="3" ${W}/><rect x="116" y="95" width="5" height="24" ${W}/><rect x="151" y="95" width="5" height="24" ${W}/>`,
+ chairL:FL+`<rect x="22" y="42" width="36" height="34" rx="4" fill="none" stroke="var(--wood)" stroke-width="5"/><rect x="18" y="76" width="44" height="7" rx="3" ${W}/><rect x="22" y="83" width="5" height="36" ${W}/><rect x="53" y="83" width="5" height="36" ${W}/>`,
+ floor:FL
+};
+SC.arm=SC.chair+`<rect x="64" y="66" width="44" height="5" rx="2.5" ${W}/><rect x="102" y="66" width="5" height="22" ${W}/>`;
+const mv=(p,c)=>Object.assign({},p,c);
+
+/* Posen */
+const LIE={h:[46,78],n:[60,84],w:[94,84],k1:[124,84],a1:[154,84],t1:[160,76],k2:[124,85.5],a2:[154,85.5],t2:[160,77.5],e1:[76,88],m1:[92,89]};
+const BENT={k1:[112,60],a1:[132,86],t1:[141,86]};
+const SIT={h:[82,36],n:[82,50],w:[86,82],k1:[116,82],a1:[118,112],t1:[128,114],k2:[115,83],a2:[117,113],t2:[127,115],e1:[92,66],m1:[106,78]};
+const STAND={h:[80,10],n:[80,23],w:[80,55],k1:[81,85],a1:[80,114],t1:[90,116],k2:[79,85],a2:[78,114],t2:[88,116],e1:[95,38],m1:[112,46]};
+const TOP={tw:22,h:[34,65],n:[48,65],w:[98,65],w1:[98,70],k1:[128,71],a1:[158,72],t1:[166,72],w2:[98,60],k2:[128,59],a2:[158,58],t2:[166,58],s1:[52,72],e1:[70,79],m1:[90,81],s2:[52,58],e2:[70,51],m2:[90,49]};
+function front(sh,out){
+ const hipR=[98+sh,57],hipL=[86+sh,57];
+ const aR=out?[hipR[0]+58*Math.sin(out),hipR[1]+58*Math.cos(out)]:[100,114],aL=[84,114];
+ const mid=(a,b)=>[(a[0]+b[0])/2+ (a===hipR?0:0),(a[1]+b[1])/2];
+ return {tw:18,h:[92+sh,10],n:[92+sh,23],w:[92+sh,55],w1:hipR,k1:mid(hipR,aR),a1:aR,t1:[aR[0]+6,aR[1]+2],w2:hipL,k2:mid(hipL,aL),a2:aL,t2:[aL[0]-6,aL[1]+2],
+  s2:[84+sh,27],e2:[70,38],m2:[57,43],s1:[100+sh,27],e1:[104+sh,42],m1:[104+sh,57]};
+}
+const WALK={h:[88,10],n:[88,23],w:[88,55],k1:[97,84],a1:[103,112],t1:[113,115],k2:[82,84],a2:[72,110],t2:[80,115],e1:[84,40],m1:[79,54],s2:[88,26],e2:[93,40],m2:[99,52]};
+
+/* Übungen */
+const U=[
+{id:'fuss',name:'Fußwippe',where:'Im Bett (geht auch im Sitzen)',s:1,b:10,m:20,u:n=>`${n}×, beide Füße`,
+ how:['Auf dem Rücken liegen, Beine locker ausgestreckt.','Beide Fußspitzen kräftig zu sich ziehen.','Dann die Füße weit wegstrecken. Zügig im Wechsel.'],
+ tip:'Bringt den Kreislauf in Gang. Gut als allererste Übung am Morgen.',
+ f:[{sc:'bed',vb:'96 48 100 65',p:LIE,c:'Beine liegen locker'},
+    {sc:'bed',vb:'96 48 100 65',p:mv(LIE,{t1:[155,75],t2:[155,76.5]}),x:ar(172,82,162,68),c:'Fußspitzen zu sich ziehen'},
+    {sc:'bed',vb:'96 48 100 65',p:mv(LIE,{t1:[163,86],t2:[163,87.5]}),x:ar(164,66,174,80),c:'Füße wegstrecken'}]},
+{id:'knie',name:'Knie in die Rolle drücken',where:'Im Bett',s:1,b:5,m:10,u:n=>`${n}×, je 5 Sek. halten`,
+ how:['Ein zusammengerolltes Handtuch unter das Knie des operierten Beins legen.','Fußspitze anziehen und das Knie fest nach unten in die Rolle drücken. Der Oberschenkel spannt sich an.','5 Sekunden halten, dann locker lassen.'],
+ tip:'Nur das operierte Bein. Kräftigt den vorderen Oberschenkel, der beim Gehen und Aufstehen trägt.',
+ f:[{sc:'bed',p:mv(LIE,{k1:[124,79]}),x:`<ellipse cx="124" cy="87" rx="8" ry="5" fill="var(--pillow)" stroke="var(--far)"/>`,c:'Rolle unter das Knie'},
+    {sc:'bed',p:mv(LIE,{k1:[124,83],t1:[157,75]}),x:`<ellipse cx="124" cy="88" rx="8" ry="3.5" fill="var(--pillow)" stroke="var(--far)"/>`+ar(124,58,124,73)+glow(109,82,16,6),c:'Knie nach unten drücken, 5 Sekunden'},
+    {sc:'bed',p:mv(LIE,{k1:[124,79]}),x:`<ellipse cx="124" cy="87" rx="8" ry="5" fill="var(--pillow)" stroke="var(--far)"/>`,c:'Locker lassen'}]},
+{id:'po',name:'Po anspannen',where:'Im Bett (geht auch im Sitzen)',s:1,b:5,m:10,u:n=>`${n}×, je 5 Sek. halten`,
+ how:['Gerade auf dem Rücken liegen.','Beide Pobacken fest zusammenkneifen.','5 Sekunden halten und dabei weiteratmen, dann loslassen.'],
+ tip:'Die Gesäßmuskeln halten die neue Hüfte beim Gehen stabil.',
+ f:[{sc:'bed',p:LIE,c:'Gerade liegen'},
+    {sc:'bed',p:LIE,x:glow(94,88,15,8)+ar(76,104,88,96)+ar(112,104,100,96),c:'Po fest anspannen'},
+    {sc:'bed',p:LIE,c:'Loslassen'}]},
+{id:'ferse',name:'Ferse heranziehen',where:'Im Bett',s:1,b:5,m:12,u:n=>`${n}× je Bein`,
+ how:['Auf dem Rücken liegen, beide Beine ausgestreckt.','Die Ferse auf der Matratze langsam Richtung Po schieben. Nur so weit, wie es angenehm geht.','Langsam wieder ausstrecken. Erst das operierte, dann das andere Bein.'],
+ tip:'Eine Plastiktüte unter der Ferse lässt sie leichter gleiten.',
+ f:[{sc:'bed',p:LIE,c:'Bein ausgestreckt'},
+    {sc:'bed',p:mv(LIE,BENT),x:ar(160,74,146,74),c:'Ferse Richtung Po schieben'},
+    {sc:'bed',p:LIE,x:ar(138,72,156,72),c:'Langsam wieder ausstrecken'}]},
+{id:'seite',name:'Bein zur Seite schieben',where:'Im Bett (Bild von oben)',s:1,b:5,m:12,u:n=>`${n}× je Bein`,
+ how:['Auf dem Rücken liegen, Zehen zeigen zur Decke.','Das gestreckte Bein auf der Matratze zur Seite schieben.','Zurück bis zur Mitte, nicht darüber hinaus. Dann das andere Bein.'],
+ tip:'Das Bein dabei nicht anheben, nur schieben. Die Zehen zeigen die ganze Zeit nach oben.',
+ f:[{sc:'top',p:TOP,c:'Beine nebeneinander'},
+    {sc:'top',p:mv(TOP,{k1:[126,83],a1:[152,96],t1:[159,99]}),x:ar(166,76,162,96),c:'Bein zur Seite schieben'},
+    {sc:'top',p:TOP,x:`<line x1="104" y1="65" x2="186" y2="65" stroke="var(--fig)" stroke-width="1.5" stroke-dasharray="4 4"/>`+txt(170,60,'Mitte')+ar(172,96,168,79),c:'Zurück bis zur Mitte, nicht weiter'}]},
+{id:'bruecke',name:'Kleine Brücke',where:'Im Bett',s:8,b:3,m:10,u:n=>`${n}×, je 3 Sek. halten`,
+ how:['Beide Beine aufstellen, Füße hüftbreit.','Po anspannen und nur eine Handbreit anheben.','3 Sekunden halten, langsam wieder ablegen.'],
+ tip:'Nicht ins Hohlkreuz gehen. Eine Handbreit reicht völlig.',
+ f:[{sc:'bed',p:mv(LIE,Object.assign({},BENT,{k2:[113,61],a2:[133,87],t2:[142,87]})),c:'Beide Beine aufstellen'},
+    {sc:'bed',p:mv(LIE,{w:[94,73],k1:[116,56],a1:[132,86],t1:[141,86],k2:[117,57],a2:[133,87],t2:[142,87],m1:[90,88]}),x:glow(94,76,14,7)+ar(80,70,80,54),c:'Po eine Handbreit anheben'},
+    {sc:'bed',p:mv(LIE,Object.assign({},BENT,{k2:[113,61],a2:[133,87],t2:[142,87]})),x:ar(80,56,80,72),c:'Langsam ablegen'}]},
+{id:'strecken',name:'Knie strecken im Sitzen',where:'Auf einem festen Stuhl',s:1,b:5,m:12,u:n=>`${n}× je Bein`,
+ how:['Aufrecht und weit hinten auf dem Stuhl sitzen.','Den Unterschenkel anheben, bis das Knie gerade ist. Fußspitze anziehen, kurz halten.','Langsam absenken. Beine abwechseln.'],
+ tip:'Der Oberschenkel bleibt dabei auf der Sitzfläche liegen.',
+ f:[{sc:'chair',p:SIT,c:'Aufrecht sitzen'},
+    {sc:'chair',p:mv(SIT,{a1:[146,80],t1:[149,70]}),x:ar(138,110,150,92),c:'Knie strecken, kurz halten'},
+    {sc:'chair',p:SIT,x:ar(150,86,138,104),c:'Langsam absenken'}]},
+{id:'marsch',name:'Marschieren im Sitzen',where:'Auf einem festen Stuhl',s:1,b:5,m:12,u:n=>`${n}× je Bein`,
+ how:['Aufrecht sitzen, beide Füße am Boden.','Ein Knie eine Handbreit anheben, wie beim Gehen.','Absetzen, dann das andere Bein. Im ruhigen Takt.'],
+ tip:'Nicht höher als eine Handbreit. Mit den Händen an der Sitzfläche festhalten, wenn das sicherer ist.',
+ f:[{sc:'chair',p:SIT,c:'Beide Füße am Boden'},
+    {sc:'chair',p:mv(SIT,{k1:[113,70],a1:[117,100],t1:[127,102]}),x:ar(132,86,132,68),c:'Ein Knie leicht anheben'},
+    {sc:'chair',p:mv(SIT,{k2:[113,70],a2:[117,100],t2:[127,102]}),x:ar(132,68,132,86),c:'Absetzen, anderes Bein'}]},
+{id:'aufstehen',name:'Aufstehen und Hinsetzen',where:'Stuhl mit Armlehnen',s:4,b:3,m:10,u:n=>`${n}×`,
+ how:['Nach vorn an die Stuhlkante rutschen, Füße etwas zurückstellen.','Oberkörper nach vorn lehnen und sich mit den Händen von den Armlehnen hochdrücken.','Aufrecht stehen, kurz Gleichgewicht finden. Rückwärts an den Stuhl gehen, bis die Beine ihn spüren, und langsam hinsetzen.'],
+ tip:'Der Stuhl darf nicht zu niedrig sein. Die Knie sollten im Sitzen nicht höher als die Hüfte sein.',
+ f:[{sc:'arm',p:mv(SIT,{w:[96,82],k1:[124,84],a1:[118,112],t1:[128,114],k2:[123,85],a2:[117,113],t2:[127,115],n:[108,54],h:[114,42],e1:[110,66],m1:[100,68]}),c:'Vorrutschen, nach vorn lehnen'},
+    {sc:'arm',p:{h:[132,29],n:[126,41],w:[106,68],k1:[124,90],a1:[118,114],t1:[128,116],k2:[123,91],a2:[117,114],t2:[127,116],e1:[118,56],m1:[106,68]},x:ar(150,74,150,54),c:'Mit den Händen hochdrücken'},
+    {sc:'arm',p:{h:[122,10],n:[122,23],w:[122,55],k1:[123,85],a1:[122,114],t1:[132,116],k2:[121,85],a2:[120,114],t2:[130,116],e1:[124,40],m1:[126,56]},c:'Aufrecht stehen'}]},
+{id:'gewicht',name:'Gewicht verlagern',where:'Im Stehen am Stuhl',s:5,b:5,m:12,u:n=>`${n}× je Seite`,
+ how:['Neben einem festen Stuhl stehen und die Lehne festhalten, Füße hüftbreit.','Das Gewicht langsam auf ein Bein verlagern.','Dann aufs andere. Die Füße bleiben am Boden.'],
+ tip:'Übt das Vertrauen in das operierte Bein, die Grundlage für sicheres Gehen.',
+ f:[{sc:'chairL',p:front(0,0),c:'Hüftbreit stehen, festhalten'},
+    {sc:'chairL',p:front(7,0),x:ar(118,30,134,30),c:'Gewicht auf das operierte Bein'},
+    {sc:'chairL',p:front(-6,0),x:ar(120,30,104,30),c:'Gewicht aufs andere Bein'}]},
+{id:'zehen',name:'Auf die Zehenspitzen',where:'Im Stehen am Stuhl',s:8,b:5,m:12,u:n=>`${n}×`,
+ how:['Hinter der Stuhllehne stehen und festhalten.','Langsam auf die Zehenspitzen hochgehen.','Langsam wieder absenken.'],
+ tip:'Kräftigt die Waden und hilft dem Gleichgewicht.',
+ f:[{sc:'chairR',p:STAND,c:'Aufrecht stehen, festhalten'},
+    {sc:'chairR',p:mv(STAND,{h:[80,4],n:[80,17],w:[80,49],k1:[81,79],a1:[83,108],t1:[90,116],k2:[79,79],a2:[81,108],t2:[88,116],e1:[95,33],m1:[112,44]}),x:ar(58,46,58,30),c:'Auf die Zehenspitzen'},
+    {sc:'chairR',p:STAND,x:ar(58,30,58,46),c:'Langsam absenken'}]},
+{id:'abspreizen',name:'Bein zur Seite heben',where:'Im Stehen am Stuhl',s:8,b:5,m:10,u:n=>`${n}× je Bein`,
+ how:['Seitlich am Stuhl stehen und festhalten, aufrecht.','Das gestreckte Bein eine Handbreit zur Seite heben, die Zehen zeigen nach vorn.','Langsam zurückstellen. Dann umdrehen und das andere Bein.'],
+ tip:'Der Oberkörper bleibt gerade und kippt nicht zur Seite.',
+ f:[{sc:'chairL',p:front(0,0),c:'Aufrecht stehen, festhalten'},
+    {sc:'chairL',p:front(0,.36),x:ar(124,96,142,96),c:'Bein zur Seite heben'},
+    {sc:'chairL',p:front(0,0),x:ar(142,96,124,96),c:'Langsam zurückstellen'}]},
+{id:'hinten',name:'Bein nach hinten',where:'Im Stehen am Stuhl',s:8,b:5,m:10,u:n=>`${n}× je Bein`,
+ how:['Hinter der Stuhllehne stehen und festhalten.','Das gestreckte Bein langsam ein Stück nach hinten führen.','Zurückstellen. Dann das andere Bein.'],
+ tip:'Nur ein kleines Stück. Kein Hohlkreuz, der Oberkörper bleibt aufrecht.',
+ f:[{sc:'chairR',p:STAND,c:'Aufrecht stehen, festhalten'},
+    {sc:'chairR',p:mv(STAND,{k1:[72,84],a1:[64,110],t1:[72,114]}),x:ar(58,96,42,96),c:'Bein nach hinten führen'},
+    {sc:'chairR',p:STAND,x:ar(44,96,60,96),c:'Zurückstellen'}]},
+{id:'gehen',name:'Gehen in der Wohnung',where:'Mit Stock oder Rollator wie gewohnt',s:15,b:3,m:6,u:n=>`${n} Minuten`,
+ how:['Aufrecht stehen, Blick nach vorn.','Gleichmäßige Schritte, die Ferse zuerst aufsetzen.','Ruhig weitergehen, bei Bedarf hinsetzen.'],
+ tip:'Freie Wege, keine losen Teppiche. Lieber öfter kurz als einmal lang.',
+ f:[{sc:'floor',p:mv(STAND,{e1:[83,40],m1:[85,56]}),c:'Aufrecht stehen'},
+    {sc:'floor',p:WALK,x:ar(118,30,140,30),c:'Ferse zuerst aufsetzen'},
+    {sc:'floor',p:mv(WALK,{k1:[82,84],a1:[72,110],t1:[80,115],k2:[97,84],a2:[103,112],t2:[113,115]}),x:ar(118,30,140,30),c:'Gleichmäßig weitergehen'}]}
+];
+const byId=Object.fromEntries(U.map(u=>[u.id,u]));
+const svg=(f,cls='')=>`<svg viewBox="${f.vb||'0 0 200 130'}" role="img" aria-label="${f.c}">${SC[f.sc]}${fig(f.p)}${f.x||''}</svg>`;
+const reps=(u,d)=>Math.min(u.m,u.b+Math.floor((d-u.s)/2));
+
+function plan(d){
+ const M=['fuss','knie','po','ferse','seite'];if(d>=8)M.push('bruecke');
+ const Mi=['fuss','strecken','marsch'];if(d>=4)Mi.push('aufstehen');if(d>=15)Mi.push('gehen');
+ const A=d<5?['ferse','seite','knie']:d<8?['gewicht','ferse','seite']:['gewicht','zehen','abspreizen','hinten'];
+ return [['m','Morgens','im Bett, vor dem Aufstehen',M],['t','Mittags','auf einem festen Stuhl',Mi],['a','Abends',d<5?'im Bett':d<8?'erst am Stuhl, dann im Bett':'im Stehen am Stuhl',A]];
+}
+const ICON={
+ m:`<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="var(--sky)"/><circle cx="22" cy="30" r="9" fill="var(--sun)"/><rect y="30" width="44" height="14" rx="0" fill="var(--field)"/></svg>`,
+ t:`<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="var(--sky)"/><circle cx="22" cy="22" r="10" fill="var(--sun)"/></svg>`,
+ a:`<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="var(--fig)"/><circle cx="24" cy="20" r="10" fill="var(--sun)"/><circle cx="29" cy="16" r="9" fill="var(--fig)"/></svg>`
+};
+
+/* Speicher */
+let done={},day=1,uid='local',pending={};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const save=()=>{LS('hp-done-'+uid,done);LS('hp-day-'+uid,day);LS('hp-pending-'+uid,pending)};
+const firstOpen=()=>{for(let d=1;d<=21;d++)if(!['m','t','a'].every(s=>done[d+s]))return d;return 21};
+
+const WK=[['Woche 1: Wieder in Gang kommen','Nur Liegen und Sitzen, ab Tag 5 ein erster Versuch im Stehen.',1],
+ ['Woche 2: Sicher stehen','Übungen am Stuhl kommen dazu, morgens die kleine Brücke.',8],
+ ['Woche 3: Kraft und Ausdauer','Mehr Wiederholungen und mittags ein paar Minuten Gehen.',15]];
+
+function renderWeeks(){
+ document.getElementById('weeks').innerHTML=WK.map(w=>`<div class="wk"><h3>${w[0]}</h3><p>${w[1]}</p><div class="days">${
+  Array.from({length:7},(_,i)=>{const d=w[2]+i,all=['m','t','a'].every(s=>done[d+s]);
+   return `<button data-d="${d}" class="${d===day?'on':''} ${all?'done':''}" aria-label="Tag ${d}${all?', erledigt':''}">${d}</button>`}).join('')}</div></div>`).join('');
+ const n=Object.values(done).filter(Boolean).length;
+ document.getElementById('ptxt').textContent=`${n} von 63 Einheiten erledigt`;
+ document.getElementById('pbar').style.width=(n/63*100)+'%';
+}
+function renderDay(){
+ document.getElementById('dtitle').textContent=`Tag ${day}`;
+ document.getElementById('prev').disabled=day<=1;document.getElementById('next').disabled=day>=21;
+ document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>`<article class="se"><header>${ICON[k]}<div><h3>${t}</h3><small>${sub}, ca. 10 Minuten</small></div></header>${
+  ids.map(id=>{const u=byId[id];return `<a class="ex" href="#ue-${id}">${asvg(u)}<div><b>${u.name}${u.s===day&&day>1?'<span class="new">neu</span>':''}</b><span>${u.u(reps(u,day))}</span></div></a>`}).join('')
+ }<label class="chk"><input type="checkbox" id="c-${k}" data-k="${day}${k}" ${done[day+k]?'checked':''}> ${t} erledigt</label></article>`).join('');
+}
+function renderLib(){
+ document.getElementById('lib').innerHTML=U.map(u=>`<article class="ue" id="ue-${u.id}"><div class="top"><h3>${u.name}</h3><span class="tag">${u.where} · ab Tag ${u.s}</span></div>
+ <div class="play"><figure class="stage"><video data-v="${u.id}" src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" data-cap="${u.id}"><b>▶</b><span>Zum Abspielen auf „Abspielen“ tippen</span></figcaption><button class="pause" data-btn="${u.id}" aria-pressed="false">▶ Abspielen</button></figure>
+ <div class="how"><ol data-steps="${u.id}">${u.how.map((h,i)=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`).join('');
+}
+/* Animation */
+const HOLD={knie:[900,2200,900],po:[900,2200,900],bruecke:[900,1800,900]};
+const MOVE=1300;
+function asvg(u,extra=''){const f=u.f[1];return `<svg viewBox="${f.vb||'0 0 200 130'}" role="img" aria-label="${u.name}, Animation" data-u="${u.id}">${extra||SC[f.sc]}<g class="dyn">${fig(f.p)}${f.x||''}</g></svg>`}
+const T={};
+U.forEach(u=>{const h=HOLD[u.id]||[];let acc=0;T[u.id]=u.f.map((f,i)=>{const d=MOVE+(h[i]||900);const s=acc;acc+=d;return s}).concat([acc])});
+const ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2;
+function mix(a,b,k){const o={};for(const key in b){const A=a[key],B=b[key];if(Array.isArray(B))o[key]=Array.isArray(A)?[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k]:B;else if(typeof B==='number')o[key]=typeof A==='number'?A+(B-A)*k:B;}return o}
+function state(u,t){const tm=T[u.id],n=u.f.length,cyc=tm[n];const tt=t%cyc;let i=0;while(i<n-1&&tt>=tm[i+1])i++;
+ const loc=tt-tm[i],a=u.f[(i+n-1)%n].p,b=u.f[i].p,k=loc<MOVE?ease(loc/MOVE):1;return {i,p:mix(a,b,k)}}
+const playing=new Set(),clocks={},curStep={};let last=0,lastDraw=0,running=false;
+function drawId(id){if(vid(id))return;const u=byId[id],st=state(u,clocks[id]||0);
+ document.querySelectorAll(`#lib svg[data-u="${id}"] .dyn`).forEach(g=>g.innerHTML=fig(st.p)+(u.f[st.i].x||''));
+ if(curStep[id]!==st.i){curStep[id]=st.i;
+  document.querySelectorAll(`[data-cap="${id}"]`).forEach(c=>{c.querySelector('b').textContent=st.i+1;c.querySelector('span').textContent=u.f[st.i].c});
+  document.querySelectorAll(`[data-steps="${id}"] li`).forEach((li,j)=>li.classList.toggle('on',j===st.i))}}
+function idle(id){const u=byId[id],f=u.f[1];curStep[id]=undefined;
+ document.querySelectorAll(`#lib svg[data-u="${id}"] .dyn`).forEach(g=>g.innerHTML=fig(f.p)+(f.x||''));
+ document.querySelectorAll(`[data-cap="${id}"]`).forEach(c=>{c.querySelector('b').textContent='▶';c.querySelector('span').textContent='Zum Abspielen auf „Abspielen“ tippen'});
+ document.querySelectorAll(`[data-steps="${id}"] li`).forEach(li=>li.classList.remove('on'))}
+function loop(ts){const dt=Math.min(100,ts-last);last=ts;
+ for(const id of playing)clocks[id]=(clocks[id]||0)+dt;
+ if(ts-lastDraw>33){playing.forEach(drawId);lastDraw=ts}
+ if(playing.size)requestAnimationFrame(loop);else running=false}
+/* Vorlesen */
+const TTS=window.speechSynthesis;let voice=null;
+const MALE=/conrad|killian|florian|markus|yannick|stefan|hans|jonas|christoph|ralf|bernd|daniel|männlich|male|helmut|viktor|martin/i;
+const FEMALE=/katja|amala|anna|petra|helena|hedda|marlene|vicki|female|weiblich|seraphina|louisa|elke|tanja|ingrid|gisela|klara|maja/i;
+function pickVoice(){if(!TTS)return;const vs=TTS.getVoices().filter(v=>/^de/i.test(v.lang));if(!vs.length)return;
+ const score=v=>(MALE.test(v.name)?10:0)-(FEMALE.test(v.name)?10:0)+(/natural|online|premium|enhanced|neural/i.test(v.name)?4:0)+(/de-DE/i.test(v.lang)?1:0);
+ voice=vs.sort((a,b)=>score(b)-score(a))[0]}
+if(TTS){pickVoice();try{TTS.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+let snd=null;
+function speak(u){hush();try{snd=new Audio('audio/'+u.id+'.mp3');snd.volume=1;const pr=snd.play();if(pr&&pr.catch)pr.catch(()=>speakTTS(u))}catch(e){speakTTS(u)}}
+function speakTTS(u){if(!TTS)return;try{TTS.cancel();pickVoice();
+ const t=new SpeechSynthesisUtterance(`${u.name}. ${u.how.join(' ')} ${u.tip}`);
+ t.lang='de-DE';if(voice)t.voice=voice;t.rate=.9;t.pitch=voice&&MALE.test(voice.name)?1:.85;TTS.speak(t)}catch(e){}}
+const hush=()=>{try{if(snd){snd.pause();snd.currentTime=0;snd=null}}catch(e){}try{TTS&&TTS.cancel()}catch(e){}};
+const vid=id=>{const v=document.querySelector(`video[data-v="${id}"]`);return v&&v.dataset.ok?v:null};
+function toggle(id){const btn=document.querySelector(`[data-btn="${id}"]`);
+ if(playing.has(id)){playing.delete(id);clocks[id]=0;idle(id);hush();const v=vid(id);if(v){v.pause();v.currentTime=0}if(btn){btn.textContent='▶ Abspielen';btn.setAttribute('aria-pressed','false')}}
+ else{[...playing].forEach(o=>{playing.delete(o);clocks[o]=0;idle(o);const ov=vid(o);if(ov){ov.pause();ov.currentTime=0}const ob=document.querySelector(`[data-btn="${o}"]`);if(ob){ob.textContent='▶ Abspielen';ob.setAttribute('aria-pressed','false')}});
+  playing.add(id);clocks[id]=0;speak(byId[id]);const v=vid(id);if(v){v.currentTime=0;v.play().catch(()=>{});document.querySelectorAll(`[data-cap="${id}"]`).forEach(c=>{c.querySelector('b').textContent='▶';c.querySelector('span').textContent='Video läuft, die Anleitung wird vorgelesen'})}if(btn){btn.textContent='■ Stopp';btn.setAttribute('aria-pressed','true')}
+  if(!running){running=true;requestAnimationFrame(t=>{last=t;loop(t)})}}}
+document.getElementById('lib').addEventListener('click',e=>{const b=e.target.closest('[data-btn]'),s=e.target.closest('svg[data-u]');const id=b?b.dataset.btn:s?s.dataset.u:null;if(id)toggle(id)});
+const go=d=>{day=Math.max(1,Math.min(21,d));save();renderWeeks();renderDay()};
+document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)go(+b.dataset.d)});
+document.getElementById('prev').addEventListener('click',()=>go(day-1));
+document.getElementById('next').addEventListener('click',()=>go(day+1));
+document.getElementById('sess').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;done[k]=e.target.checked;pending[k]=done[k];save();renderWeeks();push()});
+
+document.getElementById('hero').innerHTML=`<svg viewBox="0 0 200 130" role="img" aria-label="Frau auf einem Stuhl streckt das Knie">
+<rect x="128" y="10" width="60" height="62" rx="5" fill="var(--sky)"/><circle cx="168" cy="30" r="9" fill="var(--sun)"/>
+<path d="M128 60 Q150 48 188 56 V72 H128Z" fill="var(--bed)"/><rect x="126" y="8" width="64" height="66" rx="6" fill="none" stroke="var(--card)" stroke-width="4"/><line x1="158" y1="10" x2="158" y2="72" stroke="var(--card)" stroke-width="3"/>
+<rect x="164" y="98" width="18" height="21" rx="3" fill="var(--op)"/><path d="M173 98 C160 84 160 74 166 70 C170 80 172 86 173 98 C174 84 178 76 186 74 C186 84 180 92 173 98Z" fill="var(--arr)"/>
+${SC.chair}<g class="dyn">${fig(SIT)}</g></svg>`;
+document.querySelector('#hero svg').dataset.u='strecken';
+
+renderLib();
+/* Videos: zeigen, wenn vorhanden, sonst Zeichnung */
+document.querySelectorAll('video[data-v]').forEach(v=>{
+ v.addEventListener('loadeddata',()=>{v.dataset.ok=1;v.hidden=false;const s=v.parentNode.querySelector('svg');if(s)s.hidden=true},{once:true});
+ v.addEventListener('click',()=>toggle(v.dataset.v));
+});
+
+/* Anmeldung und Synchronisierung */
+const cfg=window.HIP_CONFIG||{};
+const sb=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const $id=x=>document.getElementById(x);
+const msg=(t,err)=>{$id('authMsg').textContent=t||'';$id('authMsg').className='msg'+(err?' err':'')};
+let mode='login';
+function setMode(m){mode=m;
+ $id('loginFields').hidden=m==='newpw';$id('newPwFields').hidden=m!=='newpw';
+ $id('pw').hidden=m==='reset';document.querySelector('label[for=pw]').hidden=m==='reset';$id('pw').required=m==='login';
+ $id('pw2').required=m==='newpw';
+ $id('authBtn').textContent=m==='login'?'Anmelden':m==='reset'?'Link zum Zurücksetzen schicken':'Neues Passwort speichern';
+ $id('forgot').textContent=m==='login'?'Passwort vergessen?':'Zurück zur Anmeldung';
+ $id('authLead').textContent=m==='login'?'Bitte mit E-Mail und Passwort anmelden.':m==='reset'?'Wir schicken dir eine E-Mail mit einem Link.':'Bitte ein neues Passwort wählen (mindestens 8 Zeichen).';msg('')}
+function showApp(email){$id('auth').hidden=true;$id('app').hidden=false;$id('who').textContent=email?('Angemeldet als '+email):'';$id('logout').hidden=!sb;$id('demo').hidden=!!sb;
+ const saved=LS('hp-day-'+uid);day=saved||firstOpen();renderWeeks();renderDay()}
+function showLogin(){$id('app').hidden=true;$id('auth').hidden=false;setMode('login')}
+async function pull(){
+ const {data,error}=await sb.from('progress').select('key,done');
+ if(error)return;
+ const remote={};data.forEach(r=>remote[r.key]=r.done);
+ done=Object.assign(remote,pending);save();renderWeeks();renderDay()}
+async function push(){
+ if(!sb||uid==='local'||!Object.keys(pending).length)return;
+ const rows=Object.entries(pending).map(([key,v])=>({user_id:uid,key,done:v,updated_at:new Date().toISOString()}));
+ const {error}=await sb.from('progress').upsert(rows,{onConflict:'user_id,key'});
+ if(!error){pending={};save()}}
+async function start(session){
+ uid=session.user.id;done=LS('hp-done-'+uid)||{};pending=LS('hp-pending-'+uid)||{};
+ showApp(session.user.email);await push();await pull()}
+$id('forgot').addEventListener('click',()=>setMode(mode==='login'?'reset':'login'));
+$id('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;$id('authBtn').disabled=true;
+ try{
+  if(mode==='login'){msg('Einen Moment …');const {data,error}=await sb.auth.signInWithPassword({email:$id('email').value.trim(),password:$id('pw').value});
+   if(error)msg('Das hat nicht geklappt. Bitte E-Mail und Passwort prüfen.',true);else await start(data.session)}
+  else if(mode==='reset'){const {error}=await sb.auth.resetPasswordForEmail($id('email').value.trim(),{redirectTo:location.origin+location.pathname});
+   msg(error?'Das hat nicht geklappt. Bitte später noch einmal versuchen.':'Falls die Adresse bekannt ist, ist jetzt eine E-Mail unterwegs.',!!error)}
+  else{const {data,error}=await sb.auth.updateUser({password:$id('pw2').value});
+   if(error)msg('Das Passwort konnte nicht gespeichert werden.',true);else{const {data:s}=await sb.auth.getSession();if(s.session)await start(s.session)}}
+ }finally{$id('authBtn').disabled=false}});
+$id('logout').addEventListener('click',async()=>{if(sb)await sb.auth.signOut();uid='local';done={};showLogin()});
+window.addEventListener('online',()=>{push().then(()=>sb&&uid!=='local'&&pull())});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&uid!=='local'){push().then(pull)}});
+
+if(!sb){uid='local';done=LS('hp-done-local')||{};showApp('')}
+else{
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){$id('app').hidden=true;$id('auth').hidden=false;setMode('newpw')}});
+ sb.auth.getSession().then(({data})=>{if(location.hash.includes('type=recovery'))return;data.session?start(data.session):showLogin()});
+}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
