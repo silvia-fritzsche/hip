@@ -158,7 +158,7 @@ html,body{margin:0}
 .date{display:block;font:600 17px "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-top:4px}
 .stage{display:flex;flex-direction:column;align-items:flex-start}
 .stage video,.stage svg{width:100%}
-.stage video{order:1}.stage .pause{order:2;margin-top:12px}.stage .cap{order:3}.stage svg{order:0}
+.stage video{order:1;cursor:pointer}.stage .pause{order:2;margin-top:12px}.stage .cap{order:3}.stage svg{order:0}
 .stage.hasv svg{order:4;width:min(60%,300px);margin-top:6px}
 .nav2{white-space:nowrap}
 @media(max-width:520px){.dots{display:none}.sdFoot{justify-content:space-between}}
@@ -537,7 +537,7 @@ function renderDay(){
   return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${sub}, ca. 10 Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
 }
 const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top">${n?`<span class="num">Übung ${n} von ${of}</span>`:''}<h3>${u.name}${dose&&u.s===day&&day>1?'<span class="new">neu</span>':''}</h3>${dose?`<span class="dose">${dose}</span>`:`<span class="tag">${u.where} · ab Tag ${u.s}</span>`}</div>
- <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" hidden><b></b><span></span></figcaption><button class="pause" type="button" aria-pressed="false">▶ Abspielen</button></figure>
+ <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" hidden><b></b><span></span></figcaption></figure>
  <div class="how">${dose?`<p class="where">${u.where}</p>`:''}<ol>${u.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`;
 function wire(root){root.querySelectorAll('video').forEach(v=>{
  if(v.dataset.w)return;v.dataset.w=1;
