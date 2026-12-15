@@ -56,7 +56,14 @@ p{margin:.4em 0}
 .keys div{font-size:15px;color:var(--mut)}
 .keys b{display:block;font:800 34px/1 Nunito,sans-serif;color:var(--ink)}
 .art svg{width:100%;height:auto;display:block}
-.safe{background:var(--soft)}
+.h2row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:.4em}.h2row h2{margin:0}
+.infoBtn{display:inline-flex;align-items:center;gap:8px;font:700 16px Nunito,sans-serif;min-height:44px;padding:0 16px 0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+dialog#info{width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:22px;padding:clamp(18px,3vw,30px);background:var(--soft);color:var(--ink);overflow:auto}
+dialog#info .cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+dialog#info::backdrop{background:rgba(20,24,32,.55)}
+.dlgHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.dlgHead h2{margin:0}
+.x{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:400 30px/1 system-ui,sans-serif;cursor:pointer}
+.main2{display:block;margin:20px 0 0 auto;font:800 18px Nunito,sans-serif;min-height:52px;padding:0 28px;border:0;border-radius:14px;background:var(--op);color:#fff;cursor:pointer}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
 .box ul{margin:.4em 0 0;padding-left:1.1em}.box li{margin:.3em 0}
@@ -153,8 +160,8 @@ html,body{margin:0}
  </div></div>
 </header>
 
-<section class="band safe"><div class="in">
- <h2>Bevor es losgeht</h2>
+<dialog id="info" aria-labelledby="infoT">
+ <div class="dlgHead"><h2 id="infoT">Bevor es losgeht</h2><button class="x" type="button" id="infoClose" aria-label="Schließen">×</button></div>
  <div class="cols">
   <div class="box"><h3>So wird geübt</h3><ul>
    <li>Langsam üben und ruhig weiteratmen, nie die Luft anhalten.</li>
@@ -179,10 +186,11 @@ html,body{margin:0}
    <li>Atemnot oder Brustschmerz: Notruf <b>112</b></li>
   </ul></div>
  </div>
-</div></section>
+ <button class="main2" type="button" id="infoOk">Verstanden</button>
+</dialog>
 
 <section class="band"><div class="in">
- <h2>Tag auswählen</h2>
+ <div class="h2row"><h2>Tag auswählen</h2><button class="infoBtn" type="button" id="infoOpen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor"/><path d="M12 11v6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Bevor es losgeht</button></div>
  <div class="weeks" id="weeks"></div>
  <div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div>
  <div class="dayhead"><h2 id="dtitle" style="margin:0"></h2><div class="nav"><button id="prev">‹ Vortag</button><button id="next">Nächster Tag ›</button></div></div>
@@ -434,6 +442,9 @@ document.getElementById('sess').addEventListener('change',e=>{const k=e.target.d
 
 
 renderLib();
+{const d=document.getElementById('info');document.getElementById('infoOpen').addEventListener('click',()=>{try{d.showModal()}catch(e){d.setAttribute('open','')}});
+ ['infoClose','infoOk'].forEach(i=>document.getElementById(i).addEventListener('click',()=>d.close()));
+ d.addEventListener('click',e=>{if(e.target===d)d.close()})}
 /* Videos: zeigen, wenn vorhanden, sonst Zeichnung */
 document.querySelectorAll('video[data-v]').forEach(v=>{
  v.addEventListener('loadeddata',()=>{v.dataset.ok=1;v.hidden=false;const s=v.parentNode.querySelector('svg');if(s)s.hidden=true},{once:true});
