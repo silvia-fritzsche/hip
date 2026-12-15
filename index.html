@@ -141,7 +141,11 @@ dialog#sessDlg::backdrop{background:rgba(20,24,32,.6)}
 html,body{margin:0}
 :root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
-#auth{min-height:100vh;display:grid;place-items:center;background:var(--field);padding:24px max(5vw,16px)}
+#auth{min-height:100vh;min-height:100dvh;display:grid;align-items:center;justify-items:start;background:#e9dfd3 url(icons/start.jpg) 0% 100%/cover no-repeat;padding:24px max(3vw,16px)}
+#auth .login{width:min(100%,400px)}
+#auth .login{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#1f2a3d}
+#auth .login p{color:#596377}#auth .login input{background:#fff;color:#1f2a3d;border-color:#e6d9cc}
+@media(max-width:760px){#auth{justify-items:center;align-items:end;background:#ece2d6 url(icons/start.jpg) 52% 0/auto 52vh no-repeat;padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}#auth .login{width:100%}}
 .login{background:var(--card);border-radius:24px;padding:clamp(22px,5vw,36px);width:min(100%,440px);box-shadow:0 10px 40px rgba(0,0,0,.08)}
 .login h1{font-size:34px;margin-bottom:6px}.login p{color:var(--mut);margin:0 0 18px}
 .login label{display:block;font-weight:700;margin:14px 0 6px}
