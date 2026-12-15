@@ -48,4 +48,4 @@ Die Clips als MP4 unter diesen Namen in `videos/` legen:
 Die Clips sollten jeweils nur wenige MB groß sein. Gut sind H.264, 720p, ohne Ton.
 
 ## Hinweis
-Dieser Plan ersetzt keine Physiotherapie. Bitte vor dem Start kurz mit Hausarzt oder Physiotherapie absprechen.
+Dieser Plan ersetzt keine Physiotherapie.
