@@ -78,21 +78,27 @@ dialog#info::backdrop{background:rgba(20,24,32,.55)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--arr);outline-offset:2px}
 .prog{display:flex;align-items:center;gap:14px;margin:22px 0 6px;font-size:16px;color:var(--mut)}
 .bar{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--arr)}
-.dayhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 14px}
+.dayhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px}
 .nav{display:flex;gap:8px}
 .nav button{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.se{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;cursor:pointer;color:var(--ink);font:inherit}
+.se{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;cursor:pointer;color:var(--ink);font:inherit;min-height:88px}
 .se:hover{border-color:var(--op)}
-.seIc{flex:none;display:block}.seIc svg{width:64px;height:64px;display:block}
-.seTx b{display:block;font:800 26px/1.1 Nunito,sans-serif;margin-bottom:4px}.seTx small{display:block;color:var(--mut);font-size:15px}.seTx em{font-style:normal;color:var(--arr);font-weight:700}
-.seSt{grid-column:1/-1;margin-top:10px;text-align:center;font:800 18px Nunito,sans-serif;padding:12px;border-radius:14px;background:var(--op);color:#fff}
-.se.ok{background:var(--soft)}.se.ok .seSt{background:var(--arr)}
+.seIc{flex:none;display:block}.seIc svg{width:52px;height:52px;display:block}
+.seTx{flex:1;min-width:0}.seTx b{display:block;font:800 22px/1.15 Nunito,sans-serif;margin-bottom:2px}.seTx small{display:block;color:var(--mut);font-size:15px}.seTx em{font-style:normal;color:var(--arr);font-weight:700}
+.seSt{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 22px/1 Nunito,sans-serif;background:var(--soft);color:var(--ink)}
+.se.ok{background:var(--soft)}.se.ok .seSt{background:var(--arr);color:#fff}
+.infobar{background:light-dark(#dcebd6,#1f2b22);padding-block:14px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.infobar .in{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}.infobar h2{margin:0;font-size:22px}
+.ibtns{display:flex;gap:10px;flex-wrap:wrap}
+.foot2{background:var(--soft)}.foot2 .foot{margin:.2em 0}
+dialog#overDlg{width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:22px;padding:clamp(18px,3vw,30px);background:var(--soft);color:var(--ink);overflow:auto}
+dialog#overDlg::backdrop{background:rgba(20,24,32,.55)}
 dialog#sessDlg{width:min(1200px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:none;border:0;border-radius:22px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog#sessDlg[open]{display:flex;flex-direction:column}
 dialog#sessDlg::backdrop{background:rgba(20,24,32,.6)}
 .sdHead{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,28px);border-bottom:1px solid var(--line);background:var(--field)}
-.sdHead .seIc svg{width:48px;height:48px}.sdHt{flex:1}.sdHt h2{margin:0;font-size:clamp(22px,3vw,30px)}.sdHt small{color:var(--mut);font-size:15px}
+.sdHead .seIc svg{width:44px;height:44px}.sdHt{flex:1}.sdHt h2{margin:0;font-size:clamp(22px,3vw,30px)}.sdHt small{color:var(--mut);font-size:15px}
 .sdBody{flex:1;overflow:auto;padding:clamp(14px,3vw,28px);display:grid;gap:20px;align-content:start;background:var(--soft)}
 .sdFoot{padding:12px clamp(14px,3vw,28px) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
 .sdFoot .main2{margin:0 0 0 auto;min-width:min(100%,320px)}.main2.ok{background:var(--arr)}
@@ -207,22 +213,27 @@ html,body{margin:0}
  <button class="main2" type="button" id="infoOk">Verstanden</button>
 </dialog>
 
+<section class="infobar"><div class="in">
+ <h2>Informationen</h2>
+ <div class="ibtns"><button class="infoBtn" type="button" id="overOpen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tagesübersicht</button><button class="infoBtn" type="button" id="infoOpen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor"/><path d="M12 11v6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Bevor es losgeht</button></div>
+</div></section>
+
 <section class="band"><div class="in">
- <div class="h2row"><h2>Tag auswählen</h2><button class="infoBtn" type="button" id="infoOpen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor"/><path d="M12 11v6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Bevor es losgeht</button></div>
- <div class="weeks" id="weeks"></div>
- <div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div>
  <div class="dayhead"><h2 id="dtitle" style="margin:0"></h2><div class="nav"><button id="prev">‹ Vortag</button><button id="next">Nächster Tag ›</button></div></div>
  <div class="sess" id="sess"></div>
+ <div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div>
 </div></section>
 
-<section class="band" style="background:var(--soft)"><div class="in">
- <h2>Alle Übungen</h2>
- <div class="legend"><span><i style="background:var(--op)"></i>operiertes Bein</span><span><i style="background:var(--far)"></i>anderes Bein</span><span><i style="background:var(--arr)"></i>Bewegungsrichtung</span></div>
- <p class="foot" style="margin:-6px 0 18px">Beim Abspielen liest eine Männerstimme die Anleitung einmal vor. Am iPhone den Lautlos-Schalter an der Seite ausschalten und den Ton lauter stellen.</p>
- <div class="lib" id="lib"></div>
- <p class="foot" style="margin-top:24px">Dieser Plan ersetzt keine Physiotherapie. Zeigt ihn der Physiotherapeutin, sobald die Praxis wieder offen ist, dann kann sie ihn anpassen.</p>
-</div></section>
+<footer class="band foot2"><div class="in">
+ <p class="foot">Beim Abspielen liest eine Männerstimme die Anleitung einmal vor. Am iPhone den Lautlos-Schalter an der Seite ausschalten und den Ton lauter stellen.</p>
+ <p class="foot">Dieser Plan ersetzt keine Physiotherapie. Zeigt ihn der Physiotherapeutin, sobald die Praxis wieder offen ist, dann kann sie ihn anpassen.</p>
+</div></footer>
 
+<dialog id="overDlg" aria-labelledby="ovT">
+ <div class="dlgHead"><h2 id="ovT">Tagesübersicht</h2><button class="x" type="button" id="overClose" aria-label="Schließen">×</button></div>
+ <p class="foot" style="margin:0 0 14px">Tag antippen, um ihn zu öffnen. Ein grüner Punkt heißt: alle drei Einheiten erledigt.</p>
+ <div class="weeks" id="weeks"></div>
+</dialog>
 </div>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -398,7 +409,7 @@ function renderDay(){
  document.getElementById('dtitle').textContent=`Tag ${day}`;
  document.getElementById('prev').disabled=day<=1;document.getElementById('next').disabled=day>=21;
  document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>{const ok=done[day+k];const neu=ids.some(id=>byId[id].s===day&&day>1);
-  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${sub}</small><small>${ids.length} Übungen · ca. 10 Minuten${neu?' · <em>mit neuer Übung</em>':''}</small></span><span class="seSt">${ok?'✓ Erledigt':'Starten ›'}</span></button>`}).join('');
+  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${sub}, ca. 10 Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
 }
 const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top">${n?`<span class="num">Übung ${n} von ${of}</span>`:''}<h3>${u.name}${dose&&u.s===day&&day>1?'<span class="new">neu</span>':''}</h3>${dose?`<span class="dose">${dose}</span>`:`<span class="tag">${u.where} · ab Tag ${u.s}</span>`}</div>
  <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap"><b>▶</b><span>Zum Abspielen auf „Abspielen“ tippen</span></figcaption><button class="pause" type="button" aria-pressed="false">▶ Abspielen</button></figure>
@@ -458,7 +469,7 @@ function toggleEl(a){if(playing.has(a)){stopEl(a);hush();return}
  if(!running){running=true;requestAnimationFrame(t=>{last=t;loop(t)})}}
 document.addEventListener('click',e=>{const a=e.target.closest('.ue');if(!a)return;if(e.target.closest('.pause,.stage svg,.stage video'))toggleEl(a)});
 const go=d=>{day=Math.max(1,Math.min(21,d));save();renderWeeks();renderDay()};
-document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)go(+b.dataset.d)});
+document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){go(+b.dataset.d);document.getElementById('overDlg').close()}});
 document.getElementById('prev').addEventListener('click',()=>go(day-1));
 document.getElementById('next').addEventListener('click',()=>go(day+1));
 /* Einheit als großes Fenster */
@@ -476,8 +487,9 @@ SD.addEventListener('close',stopAll);
 
 
 
-renderLib();
-{const d=document.getElementById('info');document.getElementById('infoOpen').addEventListener('click',()=>{try{d.showModal()}catch(e){d.setAttribute('open','')}});
+const openDlg=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
+{const o=document.getElementById('overDlg');document.getElementById('overOpen').addEventListener('click',()=>openDlg(o));document.getElementById('overClose').addEventListener('click',()=>o.close());o.addEventListener('click',e=>{if(e.target===o)o.close()})}
+{const d=document.getElementById('info');document.getElementById('infoOpen').addEventListener('click',()=>openDlg(d));
  ['infoClose','infoOk'].forEach(i=>document.getElementById(i).addEventListener('click',()=>d.close()));
  d.addEventListener('click',e=>{if(e.target===d)d.close()})}
 /* Anmeldung und Synchronisierung */
