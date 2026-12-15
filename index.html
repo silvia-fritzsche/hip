@@ -81,11 +81,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .dayhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 14px}
 .nav{display:flex;gap:8px}
 .nav button{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
-.se{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column}
-.se header{display:flex;gap:12px;align-items:center;margin-bottom:6px}
-.se header svg{width:44px;height:44px;flex:none}
-.se header small{display:block;color:var(--mut);font-size:15px}
+.sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.se{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;cursor:pointer;color:var(--ink);font:inherit}
+.se:hover{border-color:var(--op)}
+.seIc{flex:none;display:block}.seIc svg{width:64px;height:64px;display:block}
+.seTx b{display:block;font:800 26px/1.1 Nunito,sans-serif;margin-bottom:4px}.seTx small{display:block;color:var(--mut);font-size:15px}.seTx em{font-style:normal;color:var(--arr);font-weight:700}
+.seSt{grid-column:1/-1;margin-top:10px;text-align:center;font:800 18px Nunito,sans-serif;padding:12px;border-radius:14px;background:var(--op);color:#fff}
+.se.ok{background:var(--soft)}.se.ok .seSt{background:var(--arr)}
+dialog#sessDlg{width:min(1200px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:none;border:0;border-radius:22px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog#sessDlg[open]{display:flex;flex-direction:column}
+dialog#sessDlg::backdrop{background:rgba(20,24,32,.6)}
+.sdHead{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,28px);border-bottom:1px solid var(--line);background:var(--field)}
+.sdHead .seIc svg{width:48px;height:48px}.sdHt{flex:1}.sdHt h2{margin:0;font-size:clamp(22px,3vw,30px)}.sdHt small{color:var(--mut);font-size:15px}
+.sdBody{flex:1;overflow:auto;padding:clamp(14px,3vw,28px);display:grid;gap:20px;align-content:start;background:var(--soft)}
+.sdFoot{padding:12px clamp(14px,3vw,28px) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.sdFoot .main2{margin:0 0 0 auto;min-width:min(100%,320px)}.main2.ok{background:var(--arr)}
+.num{display:block;width:100%;font:700 14px Nunito,sans-serif;color:var(--mut)}
+.dose{font:800 18px Nunito,sans-serif;color:var(--op)}
+.where{margin:0 0 8px;color:var(--mut);font-size:15px}
 .ex{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
 .ex svg{width:92px;height:auto;border-radius:10px;background:var(--soft)}
 .ex b{display:block;font-size:17px}
@@ -160,6 +173,11 @@ html,body{margin:0}
  </div></div>
 </header>
 
+<dialog id="sessDlg" aria-labelledby="sdT">
+ <div class="sdHead"><span class="seIc" id="sdIc"></span><div class="sdHt"><h2 id="sdT"></h2><small id="sdSub"></small></div><button class="x" type="button" id="sdClose" aria-label="Schließen">×</button></div>
+ <div class="sdBody" id="sdBody"></div>
+ <div class="sdFoot"><button class="main2" type="button" id="sdDone">Einheit erledigt</button></div>
+</dialog>
 <dialog id="info" aria-labelledby="infoT">
  <div class="dlgHead"><h2 id="infoT">Bevor es losgeht</h2><button class="x" type="button" id="infoClose" aria-label="Schließen">×</button></div>
  <div class="cols">
@@ -379,14 +397,18 @@ function renderWeeks(){
 function renderDay(){
  document.getElementById('dtitle').textContent=`Tag ${day}`;
  document.getElementById('prev').disabled=day<=1;document.getElementById('next').disabled=day>=21;
- document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>`<article class="se"><header>${ICON[k]}<div><h3>${t}</h3><small>${sub}, ca. 10 Minuten</small></div></header>${
-  ids.map(id=>{const u=byId[id];return `<a class="ex" href="#ue-${id}">${asvg(u)}<div><b>${u.name}${u.s===day&&day>1?'<span class="new">neu</span>':''}</b><span>${u.u(reps(u,day))}</span></div></a>`}).join('')
- }<label class="chk"><input type="checkbox" id="c-${k}" data-k="${day}${k}" ${done[day+k]?'checked':''}> ${t} erledigt</label></article>`).join('');
+ document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>{const ok=done[day+k];const neu=ids.some(id=>byId[id].s===day&&day>1);
+  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${sub}</small><small>${ids.length} Übungen · ca. 10 Minuten${neu?' · <em>mit neuer Übung</em>':''}</small></span><span class="seSt">${ok?'✓ Erledigt':'Starten ›'}</span></button>`}).join('');
 }
+const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top">${n?`<span class="num">Übung ${n} von ${of}</span>`:''}<h3>${u.name}${dose&&u.s===day&&day>1?'<span class="new">neu</span>':''}</h3>${dose?`<span class="dose">${dose}</span>`:`<span class="tag">${u.where} · ab Tag ${u.s}</span>`}</div>
+ <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap"><b>▶</b><span>Zum Abspielen auf „Abspielen“ tippen</span></figcaption><button class="pause" type="button" aria-pressed="false">▶ Abspielen</button></figure>
+ <div class="how">${dose?`<p class="where">${u.where}</p>`:''}<ol>${u.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`;
+function wire(root){root.querySelectorAll('video').forEach(v=>{
+ if(v.dataset.w)return;v.dataset.w=1;
+ const ok=()=>{v.dataset.ok=1;v.hidden=false;const s=v.parentNode.querySelector('svg');if(s)s.setAttribute('hidden','')};
+ if(v.readyState>=2)ok();else v.addEventListener('loadeddata',ok,{once:true})})}
 function renderLib(){
- document.getElementById('lib').innerHTML=U.map(u=>`<article class="ue" id="ue-${u.id}"><div class="top"><h3>${u.name}</h3><span class="tag">${u.where} · ab Tag ${u.s}</span></div>
- <div class="play"><figure class="stage"><video data-v="${u.id}" src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" data-cap="${u.id}"><b>▶</b><span>Zum Abspielen auf „Abspielen“ tippen</span></figcaption><button class="pause" data-btn="${u.id}" aria-pressed="false">▶ Abspielen</button></figure>
- <div class="how"><ol data-steps="${u.id}">${u.how.map((h,i)=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`).join('');
+ const lib=document.getElementById('lib');lib.innerHTML=U.map(u=>card(u)).join('');wire(lib);
 }
 /* Animation */
 const HOLD={knie:[900,2200,900],po:[900,2200,900],bruecke:[900,1800,900]};
@@ -398,19 +420,19 @@ const ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2;
 function mix(a,b,k){const o={};for(const key in b){const A=a[key],B=b[key];if(Array.isArray(B))o[key]=Array.isArray(A)?[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k]:B;else if(typeof B==='number')o[key]=typeof A==='number'?A+(B-A)*k:B;}return o}
 function state(u,t){const tm=T[u.id],n=u.f.length,cyc=tm[n];const tt=t%cyc;let i=0;while(i<n-1&&tt>=tm[i+1])i++;
  const loc=tt-tm[i],a=u.f[(i+n-1)%n].p,b=u.f[i].p,k=loc<MOVE?ease(loc/MOVE):1;return {i,p:mix(a,b,k)}}
-const playing=new Set(),clocks={},curStep={};let last=0,lastDraw=0,running=false;
-function drawId(id){if(vid(id))return;const u=byId[id],st=state(u,clocks[id]||0);
- document.querySelectorAll(`#lib svg[data-u="${id}"] .dyn`).forEach(g=>g.innerHTML=fig(st.p)+(u.f[st.i].x||''));
- if(curStep[id]!==st.i){curStep[id]=st.i;
-  document.querySelectorAll(`[data-cap="${id}"]`).forEach(c=>{c.querySelector('b').textContent=st.i+1;c.querySelector('span').textContent=u.f[st.i].c});
-  document.querySelectorAll(`[data-steps="${id}"] li`).forEach((li,j)=>li.classList.toggle('on',j===st.i))}}
-function idle(id){const u=byId[id],f=u.f[1];curStep[id]=undefined;
- document.querySelectorAll(`#lib svg[data-u="${id}"] .dyn`).forEach(g=>g.innerHTML=fig(f.p)+(f.x||''));
- document.querySelectorAll(`[data-cap="${id}"]`).forEach(c=>{c.querySelector('b').textContent='▶';c.querySelector('span').textContent='Zum Abspielen auf „Abspielen“ tippen'});
- document.querySelectorAll(`[data-steps="${id}"] li`).forEach(li=>li.classList.remove('on'))}
+const playing=new Set(),clocks=new Map(),curStep=new Map();let last=0,lastDraw=0,running=false;
+const uOf=a=>byId[a.dataset.ue];
+const vidOf=a=>{const v=a.querySelector('video');return v&&v.dataset.ok?v:null};
+const setCap=(a,b,t)=>{const c=a.querySelector('.cap');if(c){c.querySelector('b').textContent=b;c.querySelector('span').textContent=t}};
+function drawEl(a){if(vidOf(a))return;const u=uOf(a),st=state(u,clocks.get(a)||0);
+ const g=a.querySelector('svg .dyn');if(g)g.innerHTML=fig(st.p)+(u.f[st.i].x||'');
+ if(curStep.get(a)!==st.i){curStep.set(a,st.i);setCap(a,st.i+1,u.f[st.i].c);a.querySelectorAll('.how li').forEach((li,j)=>li.classList.toggle('on',j===st.i))}}
+function idleEl(a){const u=uOf(a),f=u.f[1];curStep.delete(a);
+ const g=a.querySelector('svg .dyn');if(g)g.innerHTML=fig(f.p)+(f.x||'');
+ setCap(a,'▶','Zum Abspielen auf „Abspielen“ tippen');a.querySelectorAll('.how li').forEach(li=>li.classList.remove('on'))}
 function loop(ts){const dt=Math.min(100,ts-last);last=ts;
- for(const id of playing)clocks[id]=(clocks[id]||0)+dt;
- if(ts-lastDraw>33){playing.forEach(drawId);lastDraw=ts}
+ for(const a of playing)clocks.set(a,(clocks.get(a)||0)+dt);
+ if(ts-lastDraw>33){playing.forEach(drawEl);lastDraw=ts}
  if(playing.size)requestAnimationFrame(loop);else running=false}
 /* Vorlesen */
 const TTS=window.speechSynthesis;let voice=null;
@@ -426,18 +448,31 @@ function speakTTS(u){if(!TTS)return;try{TTS.cancel();pickVoice();
  const t=new SpeechSynthesisUtterance(`${u.name}. ${u.how.join(' ')} ${u.tip}`);
  t.lang='de-DE';if(voice)t.voice=voice;t.rate=.9;t.pitch=voice&&MALE.test(voice.name)?1:.85;TTS.speak(t)}catch(e){}}
 const hush=()=>{try{if(snd){snd.pause();snd.currentTime=0;snd=null}}catch(e){}try{TTS&&TTS.cancel()}catch(e){}};
-const vid=id=>{const v=document.querySelector(`video[data-v="${id}"]`);return v&&v.dataset.ok?v:null};
-function toggle(id){const btn=document.querySelector(`[data-btn="${id}"]`);
- if(playing.has(id)){playing.delete(id);clocks[id]=0;idle(id);hush();const v=vid(id);if(v){v.pause();v.currentTime=0}if(btn){btn.textContent='▶ Abspielen';btn.setAttribute('aria-pressed','false')}}
- else{[...playing].forEach(o=>{playing.delete(o);clocks[o]=0;idle(o);const ov=vid(o);if(ov){ov.pause();ov.currentTime=0}const ob=document.querySelector(`[data-btn="${o}"]`);if(ob){ob.textContent='▶ Abspielen';ob.setAttribute('aria-pressed','false')}});
-  playing.add(id);clocks[id]=0;speak(byId[id]);const v=vid(id);if(v){v.currentTime=0;v.play().catch(()=>{});document.querySelectorAll(`[data-cap="${id}"]`).forEach(c=>{c.querySelector('b').textContent='▶';c.querySelector('span').textContent='Video läuft, die Anleitung wird vorgelesen'})}if(btn){btn.textContent='■ Stopp';btn.setAttribute('aria-pressed','true')}
-  if(!running){running=true;requestAnimationFrame(t=>{last=t;loop(t)})}}}
-document.getElementById('lib').addEventListener('click',e=>{const b=e.target.closest('[data-btn]'),s=e.target.closest('svg[data-u]');const id=b?b.dataset.btn:s?s.dataset.u:null;if(id)toggle(id)});
+function stopEl(a){playing.delete(a);clocks.delete(a);idleEl(a);const v=vidOf(a);if(v){v.pause();v.currentTime=0}
+ const b=a.querySelector('.pause');if(b){b.textContent='▶ Abspielen';b.setAttribute('aria-pressed','false')}}
+function stopAll(){[...playing].forEach(stopEl);hush()}
+function toggleEl(a){if(playing.has(a)){stopEl(a);hush();return}
+ stopAll();playing.add(a);clocks.set(a,0);speak(uOf(a));
+ const v=vidOf(a);if(v){v.currentTime=0;v.play().catch(()=>{});setCap(a,'▶','Video läuft, die Anleitung wird vorgelesen')}
+ const b=a.querySelector('.pause');if(b){b.textContent='■ Stopp';b.setAttribute('aria-pressed','true')}
+ if(!running){running=true;requestAnimationFrame(t=>{last=t;loop(t)})}}
+document.addEventListener('click',e=>{const a=e.target.closest('.ue');if(!a)return;if(e.target.closest('.pause,.stage svg,.stage video'))toggleEl(a)});
 const go=d=>{day=Math.max(1,Math.min(21,d));save();renderWeeks();renderDay()};
 document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)go(+b.dataset.d)});
 document.getElementById('prev').addEventListener('click',()=>go(day-1));
 document.getElementById('next').addEventListener('click',()=>go(day+1));
-document.getElementById('sess').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;done[k]=e.target.checked;pending[k]=done[k];save();renderWeeks();push()});
+/* Einheit als großes Fenster */
+const SD=document.getElementById('sessDlg');let curS=null;
+function openSession(k){const P=plan(day).find(x=>x[0]===k);if(!P)return;curS=k;const [,t,sub,ids]=P;
+ document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`Tag ${day} · ${t}`;document.getElementById('sdSub').textContent=`${sub}, ca. 10 Minuten`;
+ const body=document.getElementById('sdBody');body.innerHTML=ids.map((id,i)=>card(byId[id],byId[id].u(reps(byId[id],day)),i+1,ids.length)).join('');wire(body);body.scrollTop=0;
+ sdBtn();try{SD.showModal()}catch(e){SD.setAttribute('open','')}}
+function sdBtn(){const ok=done[day+curS];const b=document.getElementById('sdDone');b.textContent=ok?'Erledigt ✓ (zurücknehmen)':'Einheit erledigt';b.classList.toggle('ok',!!ok)}
+function setDone(k,v){done[k]=v;pending[k]=v;save();renderWeeks();renderDay();push()}
+document.getElementById('sess').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)openSession(b.dataset.s)});
+document.getElementById('sdDone').addEventListener('click',()=>{const k=day+curS,was=!!done[k];setDone(k,!was);if(!was)SD.close();else sdBtn()});
+document.getElementById('sdClose').addEventListener('click',()=>SD.close());
+SD.addEventListener('close',stopAll);
 
 
 
@@ -445,12 +480,6 @@ renderLib();
 {const d=document.getElementById('info');document.getElementById('infoOpen').addEventListener('click',()=>{try{d.showModal()}catch(e){d.setAttribute('open','')}});
  ['infoClose','infoOk'].forEach(i=>document.getElementById(i).addEventListener('click',()=>d.close()));
  d.addEventListener('click',e=>{if(e.target===d)d.close()})}
-/* Videos: zeigen, wenn vorhanden, sonst Zeichnung */
-document.querySelectorAll('video[data-v]').forEach(v=>{
- v.addEventListener('loadeddata',()=>{v.dataset.ok=1;v.hidden=false;const s=v.parentNode.querySelector('svg');if(s)s.hidden=true},{once:true});
- v.addEventListener('click',()=>toggle(v.dataset.v));
-});
-
 /* Anmeldung und Synchronisierung */
 const cfg=window.HIP_CONFIG||{};
 const sb=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
