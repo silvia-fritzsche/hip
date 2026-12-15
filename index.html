@@ -150,6 +150,7 @@ html,body{margin:0}
 .days .dd{font:600 11.5px Nunito,sans-serif;opacity:.85;margin-top:2px;white-space:nowrap}.days .dn{margin-bottom:1px}
 .days button.today{box-shadow:0 0 0 3px var(--arr)}
 .date{display:block;font:600 17px "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-top:4px}
+.stage.hasv svg{width:min(60%,300px);margin-top:10px}
 </style>
 </head>
 <body>
@@ -529,7 +530,7 @@ const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top
  <div class="how">${dose?`<p class="where">${u.where}</p>`:''}<ol>${u.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`;
 function wire(root){root.querySelectorAll('video').forEach(v=>{
  if(v.dataset.w)return;v.dataset.w=1;
- const ok=()=>{v.dataset.ok=1;v.hidden=false;const s=v.parentNode.querySelector('svg');if(s)s.setAttribute('hidden','')};
+ const ok=()=>{v.dataset.ok=1;v.hidden=false;v.parentNode.classList.add('hasv')};
  if(v.readyState>=2)ok();else v.addEventListener('loadeddata',ok,{once:true})})}
 function renderLib(){
  const lib=document.getElementById('lib');lib.innerHTML=U.map(u=>card(u)).join('');wire(lib);
@@ -548,7 +549,7 @@ const playing=new Set(),clocks=new Map(),curStep=new Map();let last=0,lastDraw=0
 const uOf=a=>byId[a.dataset.ue];
 const vidOf=a=>{const v=a.querySelector('video');return v&&v.dataset.ok?v:null};
 const setCap=(a,b,t)=>{const c=a.querySelector('.cap');if(c){c.querySelector('b').textContent=b;c.querySelector('span').textContent=t}};
-function drawEl(a){if(vidOf(a))return;const u=uOf(a),st=state(u,clocks.get(a)||0);
+function drawEl(a){const u=uOf(a),st=state(u,clocks.get(a)||0);
  const g=a.querySelector('svg .dyn');if(g)g.innerHTML=fig(st.p)+(u.f[st.i].x||'');
  if(curStep.get(a)!==st.i){curStep.set(a,st.i);setCap(a,st.i+1,u.f[st.i].c);a.querySelectorAll('.how li').forEach((li,j)=>li.classList.toggle('on',j===st.i))}}
 function idleEl(a){const u=uOf(a),f=u.f[1];curStep.delete(a);
@@ -577,7 +578,7 @@ function stopEl(a){playing.delete(a);clocks.delete(a);idleEl(a);const v=vidOf(a)
 function stopAll(){[...playing].forEach(stopEl);hush()}
 function toggleEl(a){if(playing.has(a)){stopEl(a);hush();return}
  stopAll();playing.add(a);clocks.set(a,0);speak(uOf(a));
- const v=vidOf(a);if(v){v.currentTime=0;v.play().catch(()=>{});setCap(a,'▶','Video läuft, die Anleitung wird vorgelesen')}
+ const v=vidOf(a);if(v){v.currentTime=0;v.play().catch(()=>{})}
  const b=a.querySelector('.pause');if(b){b.textContent='■ Stopp';b.setAttribute('aria-pressed','true')}
  if(!running){running=true;requestAnimationFrame(t=>{last=t;loop(t)})}}
 document.addEventListener('click',e=>{const a=e.target.closest('.ue');if(!a)return;if(e.target.closest('.pause,.stage svg,.stage video'))toggleEl(a)});
