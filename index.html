@@ -166,6 +166,9 @@ html,body{margin:0}
 .stage.hasv svg{order:4;width:min(60%,300px);margin-top:6px}
 .nav2{white-space:nowrap}
 @media(max-width:520px){.dots{display:none}.sdFoot{justify-content:space-between}}
+.grow{font-size:16px;margin:8px 0 0;color:var(--ink)}.grow b{color:var(--arr)}
+.dlink{font:700 15px Nunito,sans-serif;min-height:36px;padding:0 10px;margin:4px 2px 0;border-radius:10px;border:2px solid var(--op);background:var(--card);color:var(--op);cursor:pointer}
+.days button.open{border-color:var(--op);border-style:dashed}
 </style>
 </head>
 <body>
@@ -242,6 +245,7 @@ html,body{margin:0}
  <div class="dayhead"><h2 id="dtitle" style="margin:0"></h2><div class="nav"><button id="prev">‹ Vortag</button><button id="next">Nächster Tag ›</button></div></div>
  <div class="sess" id="sess"></div>
  <div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div>
+ <p class="grow" id="grow"></p>
 </div></section>
 
 <footer class="band foot2"><div class="in">
@@ -251,7 +255,7 @@ html,body{margin:0}
 
 <dialog id="overDlg" aria-labelledby="ovT">
  <div class="dlgHead"><h2 id="ovT">Tagesübersicht</h2><button class="x" type="button" id="overClose" aria-label="Schließen">×</button></div>
- <p class="foot" style="margin:0 0 14px">Tag antippen, um ihn zu öffnen. Ein grüner Punkt heißt: alle drei Einheiten erledigt.</p>
+ <p class="foot" style="margin:0 0 14px">Tag antippen, um ihn zu öffnen. Grüner Punkt: alle drei Einheiten erledigt. Gestrichelter roter Rand: vergangener Tag, der noch nicht komplett ist.</p>
  <div class="weeks" id="weeks"></div>
 </dialog>
 </div>
@@ -528,14 +532,18 @@ const WK=[['Woche 1: Wieder in Gang kommen','Leichter Einstieg im Liegen, im Sit
 function renderWeeks(){
  const td=todayIdx();
  document.getElementById('weeks').innerHTML=WK.map(w=>`<div class="wk"><h3>${w[0]}</h3><p>${w[1]}</p><div class="days">${
-  Array.from({length:7},(_,i)=>{const d=w[2]+i,all=['m','t','a'].every(s=>done[d+s]);
-   return `<button data-d="${d}" class="${d===day?'on':''} ${all?'done':''} ${d===td?'today':''}" aria-label="Tag ${d}, ${fLong(d)}${d===td?', heute':''}${all?', erledigt':''}"><span class="dn">${i+1}</span><span class="dd">${dOf(d).toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}</span><span class="dd">${dOf(d).getDate()}.</span></button>`}).join('')}</div></div>`).join('');
+  Array.from({length:7},(_,i)=>{const d=w[2]+i,all=['m','t','a'].every(s=>done[d+s]),open=!all&&d<td;
+   return `<button data-d="${d}" class="${d===day?'on':''} ${all?'done':''} ${open?'open':''} ${d===td?'today':''}" aria-label="Tag ${d}, ${fLong(d)}${d===td?', heute':''}${all?', erledigt':open?', noch offen':''}"><span class="dn">${i+1}</span><span class="dd">${dOf(d).toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}</span><span class="dd">${dOf(d).getDate()}.</span></button>`}).join('')}</div></div>`).join('');
  const n=Object.values(done).filter(Boolean).length;
  /* Kopfbild wächst mit: je 7 komplett erledigte Tage (egal welche) wird die Pflanze größer */
  const full=Array.from({length:21},(_,i)=>i+1).filter(d=>['m','t','a'].every(k=>done[d+k])).length;
  const img=['icons/start-wide.jpg','icons/week1.jpg','icons/week2.jpg','icons/week3.jpg'][Math.min(3,Math.floor(full/7))];
  const hi=document.getElementById('heroImg');if(hi&&!hi.src.endsWith(img))hi.src=img;
- document.getElementById('ptxt').textContent=`${n} von 63 Einheiten erledigt`;
+ const nxt=['mittleren Pflanze','großen Pflanze','Blüte'][Math.min(2,Math.floor(full/7))],need=full>=21?0:7-full%7;
+ const opn=Array.from({length:21},(_,i)=>i+1).filter(d=>d<td&&!['m','t','a'].every(k=>done[d+k]));
+ document.getElementById('ptxt').textContent=`${n} von 63 Einheiten erledigt · ${full} von 21 Tagen komplett`;
+ document.getElementById('grow').innerHTML=full>=21?'<b>Geschafft!</b> Alle 21 Tage sind komplett, die Pflanze blüht.':
+  `<b>Noch ${need} komplette${need===1?'r':''} Tag${need===1?'':'e'} bis zur ${nxt}.</b> Ein Tag zählt, wenn morgens, mittags und abends abgehakt sind.${opn.length?` Noch offen: ${opn.map(d=>`<button type="button" class="dlink" data-go="${d}">${fShort(d)}</button>`).join(' ')}`:''}`;
  document.getElementById('pbar').style.width=(n/63*100)+'%';
 }
 function renderDay(){
@@ -604,6 +612,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('.ue');if(!a)retu
 const go=d=>{day=Math.max(1,Math.min(21,d));save();renderWeeks();renderDay()};
 document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){go(+b.dataset.d);document.getElementById('overDlg').close()}});
 document.getElementById('prev').addEventListener('click',()=>go(day-1));
+document.getElementById('grow').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);document.getElementById('dtitle').scrollIntoView({behavior:'smooth'})}});
 document.getElementById('next').addEventListener('click',()=>go(day+1));
 /* Einheit als großes Fenster */
 const SD=document.getElementById('sessDlg');let curS=null;
