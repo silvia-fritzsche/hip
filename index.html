@@ -72,7 +72,7 @@ dialog#info::backdrop{background:rgba(20,24,32,.55)}
 .wk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .wk p{color:var(--mut);font-size:16px;margin:.3em 0 .8em}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.days button{font:700 18px Nunito,sans-serif;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
+.days button{font:700 18px Nunito,sans-serif;height:68px;padding:2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;position:relative}
 .days button.on{background:var(--op);border-color:var(--op);color:#fff}
 .days button.done::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--arr)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--arr);outline-offset:2px}
@@ -147,6 +147,9 @@ html,body{margin:0}
 .topbar button{font:700 15px Nunito,sans-serif;min-height:40px;padding:0 14px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .banner{background:var(--warn);border:1px solid var(--warnb);border-radius:14px;padding:10px 14px;font-size:15px;margin-bottom:16px}
 .stage video{width:100%;height:auto;display:block;border-radius:16px;background:#000;aspect-ratio:16/9;object-fit:cover}
+.days .dd{font:600 11.5px Nunito,sans-serif;opacity:.85;margin-top:2px;white-space:nowrap}.days .dn{margin-bottom:1px}
+.days button.today{box-shadow:0 0 0 3px var(--arr)}
+.date{display:block;font:600 17px "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-top:4px}
 </style>
 </head>
 <body>
@@ -175,7 +178,7 @@ html,body{margin:0}
   <div class="banner" id="demo" hidden>Testmodus: Die Anmeldung ist noch nicht eingerichtet. Häkchen werden nur auf diesem Gerät gespeichert.</div>
   <h1>Hüft-Übungsplan für 21&nbsp;Tage</h1>
   <p class="lead">Für die Zeit bis zur nächsten Physiotherapie. Es geht ganz leicht los und wird jeden zweiten Tag ein kleines bisschen mehr.</p>
-  <div class="keys"><div><b>21</b>Tage</div><div><b>3 × 10</b>Minuten am Tag</div><div><b>14</b>Übungen mit Video</div></div>
+  <div class="keys"><div><b>21</b>Tage, 18.12. bis 7.1.</div><div><b>3 × 10</b>Minuten am Tag</div><div><b>14</b>Übungen mit Video</div></div>
  </div></div>
 </header>
 
@@ -393,20 +396,28 @@ const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)|
 const save=()=>{LS('hp-done-'+uid,done);LS('hp-day-'+uid,day);LS('hp-pending-'+uid,pending)};
 const firstOpen=()=>{for(let d=1;d<=21;d++)if(!['m','t','a'].every(s=>done[d+s]))return d;return 21};
 
+/* Datum: Tag 1 = Freitag, 18. Dezember 2026 */
+const START=new Date(2026,11,18);
+const dOf=d=>new Date(START.getFullYear(),START.getMonth(),START.getDate()+d-1);
+const fLong=d=>dOf(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const fShort=d=>dOf(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}).replace(',','');
+const fDM=d=>dOf(d).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
+const todayIdx=()=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((t-START)/864e5)+1};
 const WK=[['Woche 1: Wieder in Gang kommen','Nur Liegen und Sitzen, ab Tag 5 ein erster Versuch im Stehen.',1],
  ['Woche 2: Sicher stehen','Übungen am Stuhl kommen dazu, morgens die kleine Brücke.',8],
  ['Woche 3: Kraft und Ausdauer','Mehr Wiederholungen und mittags ein paar Minuten Gehen.',15]];
 
 function renderWeeks(){
- document.getElementById('weeks').innerHTML=WK.map(w=>`<div class="wk"><h3>${w[0]}</h3><p>${w[1]}</p><div class="days">${
+ const td=todayIdx();
+ document.getElementById('weeks').innerHTML=WK.map(w=>`<div class="wk"><h3>${w[0]}</h3><p>${fDM(w[2])} bis ${fDM(w[2]+6)} · ${w[1]}</p><div class="days">${
   Array.from({length:7},(_,i)=>{const d=w[2]+i,all=['m','t','a'].every(s=>done[d+s]);
-   return `<button data-d="${d}" class="${d===day?'on':''} ${all?'done':''}" aria-label="Tag ${d}${all?', erledigt':''}">${d}</button>`}).join('')}</div></div>`).join('');
+   return `<button data-d="${d}" class="${d===day?'on':''} ${all?'done':''} ${d===td?'today':''}" aria-label="Tag ${d}, ${fLong(d)}${d===td?', heute':''}${all?', erledigt':''}"><span class="dn">${d}</span><span class="dd">${dOf(d).toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}</span><span class="dd">${fDM(d)}</span></button>`}).join('')}</div></div>`).join('');
  const n=Object.values(done).filter(Boolean).length;
  document.getElementById('ptxt').textContent=`${n} von 63 Einheiten erledigt`;
  document.getElementById('pbar').style.width=(n/63*100)+'%';
 }
 function renderDay(){
- document.getElementById('dtitle').textContent=`Tag ${day}`;
+ document.getElementById('dtitle').innerHTML=`Tag ${day} <small class="date">${fLong(day)}${day===todayIdx()?' · heute':''}</small>`;
  document.getElementById('prev').disabled=day<=1;document.getElementById('next').disabled=day>=21;
  document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>{const ok=done[day+k];const neu=ids.some(id=>byId[id].s===day&&day>1);
   return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${sub}, ca. 10 Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
@@ -475,7 +486,7 @@ document.getElementById('next').addEventListener('click',()=>go(day+1));
 /* Einheit als großes Fenster */
 const SD=document.getElementById('sessDlg');let curS=null;
 function openSession(k){const P=plan(day).find(x=>x[0]===k);if(!P)return;curS=k;const [,t,sub,ids]=P;
- document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`Tag ${day} · ${t}`;document.getElementById('sdSub').textContent=`${sub}, ca. 10 Minuten`;
+ document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`${t} · Tag ${day}`;document.getElementById('sdSub').textContent=`${fLong(day)} · ${sub}, ca. 10 Minuten`;
  const body=document.getElementById('sdBody');body.innerHTML=ids.map((id,i)=>card(byId[id],byId[id].u(reps(byId[id],day)),i+1,ids.length)).join('');wire(body);body.scrollTop=0;
  sdBtn();try{SD.showModal()}catch(e){SD.setAttribute('open','')}}
 function sdBtn(){const ok=done[day+curS];const b=document.getElementById('sdDone');b.textContent=ok?'Erledigt ✓ (zurücknehmen)':'Einheit erledigt';b.classList.toggle('ok',!!ok)}
@@ -506,7 +517,7 @@ function setMode(m){mode=m;
  $id('forgot').textContent=m==='login'?'Passwort vergessen?':'Zurück zur Anmeldung';
  $id('authLead').textContent=m==='login'?'Bitte mit E-Mail und Passwort anmelden.':m==='reset'?'Wir schicken dir eine E-Mail mit einem Link.':'Bitte ein neues Passwort wählen (mindestens 8 Zeichen).';msg('')}
 function showApp(email){$id('auth').hidden=true;$id('app').hidden=false;$id('who').textContent=email?('Angemeldet als '+email):'';$id('logout').hidden=!sb;$id('demo').hidden=!!sb;
- const saved=LS('hp-day-'+uid);day=saved||firstOpen();renderWeeks();renderDay()}
+ const saved=LS('hp-day-'+uid),td=todayIdx();day=(td>=1&&td<=21)?td:(td>21?(saved||firstOpen()):1);renderWeeks();renderDay()}
 function showLogin(){$id('app').hidden=true;$id('auth').hidden=false;setMode('login')}
 async function pull(){
  const {data,error}=await sb.from('progress').select('key,done');
