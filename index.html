@@ -32,16 +32,25 @@ h3{font-size:22px;font-weight:800}
 p{margin:.4em 0}
 .band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1180px;margin:0 auto}
-.photo{position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));background:#ddd4cd}
-.photo::before{content:"";position:absolute;inset:-40px;background:url(icons/header.jpg) 38% 85%/cover;filter:blur(28px)}
-.photo img{position:relative;display:block;width:100%;max-width:1600px;margin:0 auto;height:clamp(260px,50vw,720px);object-fit:cover;object-position:38% 85%}
-@media(min-width:1600px){.photo img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}}
-.photo .topbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(5vw,16px);left:max(5vw,16px);justify-content:flex-end;margin:0;color:#3a3530}
+.photo{position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));background:#e9d7cb}
+.photo img{display:block;width:100%;height:clamp(340px,42vw,820px);object-fit:cover;object-position:0% 85%}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:70px max(5vw,16px) 40px}
+.ovin{width:min(40%,560px);margin-right:3vw;color:#1f2a3d}
+.ovin h1{font-size:clamp(28px,2.8vw,46px);margin-bottom:.35em}
+.ovin .lead{font-size:clamp(16px,1.35vw,21px);margin:0 0 1.1em;color:#2a3346}
+.ovin .keys{display:inline-flex;flex-wrap:wrap;gap:6px 30px;margin:0;padding:12px 18px;border-radius:6px;background:rgba(196,178,160,.32)}
+.ovin .keys div{color:#4c5568;font-size:14px}.ovin .keys b{color:#1f2a3d;font-size:clamp(26px,2.4vw,36px)}
+.ovin .banner{color:#1f2a3d}
+.photo .topbar{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(5vw,16px);left:max(5vw,16px);justify-content:flex-end;margin:0;color:#3a3530}
 .photo .topbar span{background:rgba(255,255,255,.75);padding:6px 12px;border-radius:10px}
 .photo .topbar span:empty{display:none}
 .photo .topbar button{background:rgba(255,255,255,.85);border-color:#3a3530;color:#3a3530}
-.hero{background:var(--field)}
-.hero .in{max-width:980px}
+@media(max-width:760px){
+ .photo img{height:clamp(240px,62vw,420px);object-position:8% 85%}
+ .ov{position:static;display:block;padding:24px max(5vw,16px) 30px;background:var(--field)}
+ .ovin{width:auto;margin:0;color:var(--ink)}
+ .ovin .lead{color:var(--ink)}.ovin .keys{background:rgba(196,178,160,.25);gap:6px 20px;padding:10px 14px}.ovin .keys div{color:var(--mut)}.ovin .keys b{color:var(--ink)}
+}
 .lead{font-size:20px;max-width:34em}
 .keys{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:22px}
 .keys div{font-size:15px;color:var(--mut)}
@@ -134,17 +143,15 @@ html,body{margin:0}
 <div id="app" hidden>
 
 <header class="photo">
- <img src="icons/header.jpg" width="1344" height="756" alt="Eine ältere Frau sitzt aufrecht auf einem Holzstuhl in einem hellen, ruhigen Raum">
+ <img src="icons/header.jpg" width="2244" height="942" alt="Eine ältere Frau sitzt aufrecht auf einem Holzstuhl in einem hellen, ruhigen Raum mit Fenster und Pflanze">
  <div class="topbar"><span id="who"></span><button id="logout" type="button">Abmelden</button></div>
-</header>
-<section class="band hero"><div class="in">
- <div>
+ <div class="ov"><div class="ovin">
   <div class="banner" id="demo" hidden>Testmodus: Die Anmeldung ist noch nicht eingerichtet. Häkchen werden nur auf diesem Gerät gespeichert.</div>
-  <h1>Hüft-Übungsplan für 21 Tage</h1>
-  <p class="lead">Für die Zeit bis zur nächsten Physiotherapie, acht Monate nach dem neuen Hüftgelenk und nach einer längeren Pause. Dreimal am Tag zehn Minuten: morgens im Bett, mittags im Sitzen, abends am Stuhl. Es geht ganz leicht los und wird jeden zweiten Tag ein kleines bisschen mehr.</p>
+  <h1>Hüft-Übungsplan für 21&nbsp;Tage</h1>
+  <p class="lead">Für die Zeit bis zur nächsten Physiotherapie. Es geht ganz leicht los und wird jeden zweiten Tag ein kleines bisschen mehr.</p>
   <div class="keys"><div><b>21</b>Tage</div><div><b>3 × 10</b>Minuten am Tag</div><div><b>14</b>Übungen mit Video</div></div>
- </div>
-</div></section>
+ </div></div>
+</header>
 
 <section class="band safe"><div class="in">
  <h2>Bevor es losgeht</h2>
