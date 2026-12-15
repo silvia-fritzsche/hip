@@ -44,6 +44,21 @@ Die Clips als MP4 unter diesen Namen in `videos/` legen:
 | `abspreizen.mp4` | Bein zur Seite heben |
 | `hinten.mp4` | Bein nach hinten |
 | `gehen.mp4` | Gehen in der Wohnung |
+| `spann.mp4` | Füße, Knie und Po anspannen |
+| `laenge.mp4` | Bein in die Länge schieben |
+| `kipp.mp4` | Füße aufgestellt wippen |
+| `fdruck.mp4` | Ferse in die Unterlage drücken |
+| `sbeug.mp4` | Seitenlage: gebeugtes Bein anheben |
+| `sheb.mp4` | Seitenlage: gestrecktes Bein anheben |
+| `sstreck.mp4` | Seitenlage: Bein in der Luft strecken und beugen |
+| `beuge.mp4` | Knie beugen im Stehen |
+| `tipp.mp4` | Bein nach hinten tippen |
+| `khoch.mp4` | Knie hochziehen im Stehen |
+| `fpo.mp4` | Ferse zum Po ziehen |
+| `adduk.mp4` | Handtuch zwischen den Knien |
+| `band.mp4` | Knie gegen das Band drücken |
+| `sfuss.mp4` | Ferse und Zehen im Sitzen |
+| `sferse.mp4` | Fersen in den Boden drücken |
 
 Die Clips sollten jeweils nur wenige MB groß sein. Gut sind H.264, 720p, ohne Ton.
 
