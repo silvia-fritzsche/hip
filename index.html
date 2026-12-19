@@ -169,6 +169,11 @@ html,body{margin:0}
 .grow{font-size:16px;margin:8px 0 0;color:var(--ink)}.grow b{color:var(--arr)}
 .dlink{font:700 15px Nunito,sans-serif;min-height:36px;padding:0 10px;margin:4px 2px 0;border-radius:10px;border:2px solid var(--op);background:var(--card);color:var(--op);cursor:pointer}
 .days button.open{border-color:var(--op);border-style:dashed}
+.sets{display:flex;gap:8px;margin:4px 0 6px}
+.set{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 16px/1.1 Nunito,sans-serif;cursor:pointer}
+.set small{display:block;font:600 13px Nunito,sans-serif;color:var(--mut);margin-top:2px}
+.set.ok{background:var(--arr);border-color:var(--arr);color:#fff}.set.ok small{color:#fff}
+.pz{font-weight:700;color:var(--arr);min-height:1.5em;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -197,7 +202,7 @@ html,body{margin:0}
   <div class="banner" id="demo" hidden>Testmodus: Die Anmeldung ist noch nicht eingerichtet. Häkchen werden nur auf diesem Gerät gespeichert.</div>
   <h1>Hüft-Übungsplan für 21&nbsp;Tage</h1>
   <p class="lead">Für die Zeit bis zur nächsten Physiotherapie. Es geht ganz leicht los und wird jeden zweiten Tag ein kleines bisschen mehr.</p>
-  <div class="keys"><div><b>21</b>Tage, 18.12. bis 7.1.</div><div><b>3 × 10</b>Minuten am Tag</div><div><b>28</b>Übungen</div></div>
+  <div class="keys"><div><b>21</b>Tage, 18.12. bis 7.1.</div><div><b>1</b>Einheit am Tag, ca. 20 Minuten</div><div><b>3 × 10</b>pro Übung, mit Pausen</div></div>
  </div></div>
 </header>
 
@@ -210,14 +215,15 @@ html,body{margin:0}
  <div class="dlgHead"><h2 id="infoT">Bevor es losgeht</h2><button class="x" type="button" id="infoClose" aria-label="Schließen">×</button></div>
  <div class="cols">
   <div class="box"><h3>So wird geübt</h3><ul>
+   <li>Jede Übung 3 × 10 Mal. Nach jeweils 10 Wiederholungen etwa 30 Sekunden Pause.</li>
    <li>Langsam üben und ruhig weiteratmen, nie die Luft anhalten.</li>
-   <li>Leichtes Ziehen ist in Ordnung. Bei Schmerzen aufhören und am nächsten Tag mit den Zahlen vom Vortag weitermachen.</li>
+   <li>Leichtes Ziehen ist in Ordnung. Bei Schmerzen aufhören. Ist es noch zu viel, erst einmal nur 2 × 10 machen.</li>
    <li>Ein schlechter Tag? Den Tag einfach wiederholen, statt weiterzugehen.</li>
   </ul></div>
   <div class="box"><h3>Das braucht ihr</h3><ul>
    <li>Einen festen Stuhl mit Armlehnen, der nicht rollt, am besten an der Wand</li>
    <li>Ein Handtuch zum Rollen und eins zum Falten</li>
-   <li>Ab Tag 8 ein Gymnastikband</li>
+   <li>Ab Tag 15 ein Gymnastikband</li>
    <li>Feste Hausschuhe oder Turnschuhe</li>
    <li>Im Stehen immer festhalten und am Anfang jemanden dabei haben</li>
   </ul></div>
@@ -255,7 +261,7 @@ html,body{margin:0}
 
 <dialog id="overDlg" aria-labelledby="ovT">
  <div class="dlgHead"><h2 id="ovT">Tagesübersicht</h2><button class="x" type="button" id="overClose" aria-label="Schließen">×</button></div>
- <p class="foot" style="margin:0 0 14px">Tag antippen, um ihn zu öffnen. Grüner Punkt: alle drei Einheiten erledigt. Gestrichelter roter Rand: vergangener Tag, der noch nicht komplett ist.</p>
+ <p class="foot" style="margin:0 0 14px">Tag antippen, um ihn zu öffnen. Grüner Punkt: Einheit erledigt. Gestrichelter roter Rand: vergangener Tag, der noch nicht erledigt ist.</p>
  <div class="weeks" id="weeks"></div>
 </dialog>
 </div>
@@ -494,19 +500,29 @@ const byId=Object.fromEntries(U.map(u=>[u.id,u]));
 const svg=(f,cls='')=>`<svg viewBox="${f.vb||'0 0 200 130'}" role="img" aria-label="${f.c}">${SC[f.sc]}${fig(f.p)}${f.x||''}</svg>`;
 const reps=(u,d)=>Math.min(u.m,u.b+Math.floor((d-u.s)/2));
 
-/* Welche Übung wann: [Einheit, Übung, von Tag, bis Tag] */
-const PLAN=[
- ['m','fuss',1,7],['m','knie',1,3],['m','po',1,3],['m','spann',4,21],['m','ferse',1,10],['m','seite',1,10],
- ['m','fdruck',3,14],['m','kipp',5,17],['m','laenge',8,21],['m','bruecke',8,21],['m','sbeug',11,21],['m','sheb',15,21],['m','sstreck',18,21],
- ['t','sfuss',1,10],['t','sferse',1,14],['t','strecken',1,21],['t','marsch',1,21],['t','adduk',3,21],['t','aufstehen',4,21],['t','band',8,21],
- ['a','gewicht',1,7],['a','zehen',1,21],['a','beuge',1,21],['a','hinten',1,7],['a','khoch',3,21],['a','abspreizen',5,21],['a','tipp',8,21],['a','fpo',8,21]
+/* Eine Einheit pro Tag: Liegen, Sitzen, Stehen gemischt. Jede Übung 3 × 10, nach jeweils 10 eine Pause. */
+const BLOCKS=[
+ [1,3,  ['fuss','spann','ferse','sfuss','strecken','zehen','beuge']],
+ [4,7,  ['fdruck','spann','seite','marsch','strecken','hinten','beuge']],
+ [8,10, ['laenge','kipp','bruecke','adduk','marsch','khoch','tipp']],
+ [11,14,['laenge','bruecke','sbeug','adduk','khoch','fpo']],
+ [15,17,['bruecke','sbeug','sheb','band','abspreizen','fpo']],
+ [18,21,['bruecke','sheb','sstreck','band','aufstehen','abspreizen']]
 ];
-U.forEach(u=>{const r=PLAN.find(x=>x[1]===u.id);if(r)u.s=r[2]});
-function plan(d){
- const ids=k=>PLAN.filter(x=>x[0]===k&&d>=x[2]&&d<=x[3]).map(x=>x[1]);
- return [['m','Morgens',d>=11?'im Bett, auf dem Rücken und auf der Seite':'im Bett, vor dem Aufstehen',ids('m')],['t','Mittags','auf einem festen Stuhl, nicht zu tief',ids('t')],['a','Abends','im Stehen am Stuhl',ids('a')]];
-}
+const PAUSE=30;
+const HOLDS={spann:5,bruecke:3,adduk:5,band:5,sferse:2};
+const ALT=['ferse','fdruck','seite','laenge','strecken','marsch'];
+const ONE=['sbeug','sheb','sstreck','khoch','tipp','fpo','abspreizen','hinten'];
+const FAST=['fuss','kipp','sfuss','zehen'];
+const doseOf=id=>'3 × 10'+(HOLDS[id]?`, je ${HOLDS[id]} Sek. halten`:'')+(ALT.includes(id)?', abwechselnd links und rechts':'')+(ONE.includes(id)?', mit dem operierten Bein':'');
+const secOf=id=>30*(HOLDS[id]?HOLDS[id]+2:FAST.includes(id)?2:3)+2*PAUSE+20;
+const idsOf=d=>(BLOCKS.find(b=>d>=b[0]&&d<=b[1])||BLOCKS[0])[2];
+const minOf=d=>Math.max(5,Math.round(idsOf(d).reduce((a,id)=>a+secOf(id),0)/60/5)*5);
+U.forEach(u=>{const b=BLOCKS.find(b=>b[2].includes(u.id));if(b)u.s=b[0]});
+function plan(d){return [['e','Tägliche Einheit','Liegen, Sitzen und Stehen',idsOf(d)]]}
+const dayDone=d=>!!done[d+'e']||['m','t','a'].every(k=>done[d+k]);
 const ICON={
+ e:`<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="var(--sky)"/><circle cx="22" cy="22" r="10" fill="var(--sun)"/></svg>`,
  m:`<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="var(--sky)"/><circle cx="22" cy="30" r="9" fill="var(--sun)"/><rect y="30" width="44" height="14" rx="0" fill="var(--field)"/></svg>`,
  t:`<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="var(--sky)"/><circle cx="22" cy="22" r="10" fill="var(--sun)"/></svg>`,
  a:`<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="var(--fig)"/><circle cx="24" cy="20" r="10" fill="var(--sun)"/><circle cx="29" cy="16" r="9" fill="var(--fig)"/></svg>`
@@ -516,7 +532,7 @@ const ICON={
 let done={},day=1,uid='local',pending={};
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const save=()=>{LS('hp-done-'+uid,done);LS('hp-day-'+uid,day);LS('hp-pending-'+uid,pending)};
-const firstOpen=()=>{for(let d=1;d<=21;d++)if(!['m','t','a'].every(s=>done[d+s]))return d;return 21};
+const firstOpen=()=>{for(let d=1;d<=21;d++)if(!dayDone(d))return d;return 21};
 
 /* Datum: Tag 1 = Freitag, 18. Dezember 2026 */
 const START=new Date(2026,11,18);
@@ -525,36 +541,36 @@ const fLong=d=>dOf(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',m
 const fShort=d=>dOf(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}).replace(',','');
 const fDM=d=>dOf(d).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
 const todayIdx=()=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((t-START)/864e5)+1};
-const WK=[['Woche 1: Wieder in Gang kommen','Leichter Einstieg im Liegen, im Sitzen und im Stehen am Stuhl.',1],
- ['Woche 2: Mehr Kraft','Neue Übungen im Liegen, mit dem Gymnastikband und im Stehen.',8],
- ['Woche 3: Seitenlage und Ausdauer','Übungen in der Seitenlage und mehr Wiederholungen.',15]];
+const WK=[['Woche 1: Wieder in Gang kommen','Leichte Übungen im Liegen, Sitzen und Stehen.',1],
+ ['Woche 2: Mehr Kraft','Neue Übungen im Liegen, mit dem Handtuch und im Stehen.',8],
+ ['Woche 3: Seitenlage und Gymnastikband','Übungen in der Seitenlage, mit dem Band und Aufstehen.',15]];
 
 function renderWeeks(){
  const td=todayIdx();
  document.getElementById('weeks').innerHTML=WK.map(w=>`<div class="wk"><h3>${w[0]}</h3><p>${w[1]}</p><div class="days">${
-  Array.from({length:7},(_,i)=>{const d=w[2]+i,all=['m','t','a'].every(s=>done[d+s]),open=!all&&d<td;
+  Array.from({length:7},(_,i)=>{const d=w[2]+i,all=dayDone(d),open=!all&&d<td;
    return `<button data-d="${d}" class="${d===day?'on':''} ${all?'done':''} ${open?'open':''} ${d===td?'today':''}" aria-label="Tag ${d}, ${fLong(d)}${d===td?', heute':''}${all?', erledigt':open?', noch offen':''}"><span class="dn">${i+1}</span><span class="dd">${dOf(d).toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}</span><span class="dd">${dOf(d).getDate()}.</span></button>`}).join('')}</div></div>`).join('');
  const n=Object.values(done).filter(Boolean).length;
  /* Kopfbild wächst mit: je 7 komplett erledigte Tage (egal welche) wird die Pflanze größer */
- const full=Array.from({length:21},(_,i)=>i+1).filter(d=>['m','t','a'].every(k=>done[d+k])).length;
+ const full=Array.from({length:21},(_,i)=>i+1).filter(dayDone).length;
  const img=['icons/start-wide.jpg','icons/week1.jpg','icons/week2.jpg','icons/week3.jpg'][Math.min(3,Math.floor(full/7))];
  const hi=document.getElementById('heroImg');if(hi&&!hi.src.endsWith(img))hi.src=img;
  const nxt=['mittleren Pflanze','großen Pflanze','Blüte'][Math.min(2,Math.floor(full/7))],need=full>=21?0:7-full%7;
- const opn=Array.from({length:21},(_,i)=>i+1).filter(d=>d<td&&!['m','t','a'].every(k=>done[d+k]));
- document.getElementById('ptxt').textContent=`${n} von 63 Einheiten erledigt · ${full} von 21 Tagen komplett`;
+ const opn=Array.from({length:21},(_,i)=>i+1).filter(d=>d<td&&!dayDone(d));
+ document.getElementById('ptxt').textContent=`${full} von 21 Tagen erledigt`;
  document.getElementById('grow').innerHTML=full>=21?'<b>Geschafft!</b> Alle 21 Tage sind komplett, die Pflanze blüht.':
-  `<b>Noch ${need} komplette${need===1?'r':''} Tag${need===1?'':'e'} bis zur ${nxt}.</b> Ein Tag zählt, wenn morgens, mittags und abends abgehakt sind.${opn.length?` Noch offen: ${opn.map(d=>`<button type="button" class="dlink" data-go="${d}">${fShort(d)}</button>`).join(' ')}`:''}`;
- document.getElementById('pbar').style.width=(n/63*100)+'%';
+  `<b>Noch ${need} komplette${need===1?'r':''} Tag${need===1?'':'e'} bis zur ${nxt}.</b> Ein Tag zählt, wenn seine Einheit abgehakt ist.${opn.length?` Noch offen: ${opn.map(d=>`<button type="button" class="dlink" data-go="${d}">${fShort(d)}</button>`).join(' ')}`:''}`;
+ document.getElementById('pbar').style.width=(full/21*100)+'%';
 }
 function renderDay(){
  document.getElementById('dtitle').innerHTML=`Tag ${day} <small class="date">${fLong(day)}${day===todayIdx()?' · heute':''}</small>`;
  document.getElementById('prev').disabled=day<=1;document.getElementById('next').disabled=day>=21;
- document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>{const ok=done[day+k];const neu=ids.some(id=>byId[id].s===day&&day>1);
-  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${sub}, ca. 10 Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
+ document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>{const ok=dayDone(day);const neu=ids.some(id=>byId[id].s===day&&day>1);
+  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${ids.length} Übungen · ${sub} · ca. ${minOf(day)} Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
 }
 const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top">${n?`<span class="num">Übung ${n} von ${of}</span>`:''}<h3>${u.name}${dose&&u.s===day&&day>1?'<span class="new">neu</span>':''}</h3>${dose?`<span class="dose">${dose}</span>`:`<span class="tag">${u.where} · ab Tag ${u.s}</span>`}</div>
  <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" hidden><b></b><span></span></figcaption></figure>
- <div class="how">${dose?`<p class="where">${u.where}</p>`:''}<ol>${u.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`;
+ <div class="how">${dose?`<p class="where">${u.where}</p><div class="sets" role="group" aria-label="Durchgänge">${[1,2,3].map(r=>`<button type="button" class="set" data-set="${r}">${r}. Runde<small>10×</small></button>`).join('')}</div><p class="pz" aria-live="polite"></p>`:''}<ol>${u.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`;
 function wire(root){root.querySelectorAll('video').forEach(v=>{
  if(v.dataset.w)return;v.dataset.w=1;
  const ok=()=>{v.dataset.ok=1;v.hidden=false;v.parentNode.classList.add('hasv')};
@@ -617,8 +633,8 @@ document.getElementById('next').addEventListener('click',()=>go(day+1));
 /* Einheit als großes Fenster */
 const SD=document.getElementById('sessDlg');let curS=null;
 function openSession(k){const P=plan(day).find(x=>x[0]===k);if(!P)return;curS=k;const [,t,sub,ids]=P;
- document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`${t} · Tag ${day}`;document.getElementById('sdSub').textContent=`${fLong(day)} · ${sub}, ca. 10 Minuten`;
- const body=document.getElementById('sdBody');body.innerHTML=ids.map((id,i)=>card(byId[id],byId[id].u(reps(byId[id],day)),i+1,ids.length)).join('');wire(body);
+ document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`${t} · Tag ${day}`;document.getElementById('sdSub').textContent=`${fLong(day)} · ${ids.length} Übungen, ca. ${minOf(day)} Minuten`;
+ const body=document.getElementById('sdBody');body.innerHTML=ids.map((id,i)=>card(byId[id],doseOf(id),i+1,ids.length)).join('');wire(body);
  sdN=ids.length;show(0);try{SD.showModal()}catch(e){SD.setAttribute('open','')}}
 let sdI=0,sdN=0;
 function show(i){stopAll();sdI=Math.max(0,Math.min(sdN-1,i));const b=document.getElementById('sdBody');
@@ -628,15 +644,21 @@ function show(i){stopAll();sdI=Math.max(0,Math.min(sdN-1,i));const b=document.ge
  document.getElementById('sdDots').innerHTML=Array.from({length:sdN},(_,j)=>`<i class="${j===sdI?'on':''}"></i>`).join('');sdBtn()}
 document.getElementById('sdPrev').addEventListener('click',()=>show(sdI-1));
 document.getElementById('sdNext').addEventListener('click',()=>show(sdI+1));
-function sdBtn(){const ok=done[day+curS];const b=document.getElementById('sdDone');b.textContent=ok?'Erledigt ✓ (zurücknehmen)':'Einheit erledigt';b.classList.toggle('ok',!!ok)}
+function sdBtn(){const ok=dayDone(day);const b=document.getElementById('sdDone');b.textContent=ok?'Erledigt ✓ (zurücknehmen)':'Einheit erledigt';b.classList.toggle('ok',!!ok)}
 function setDone(k,v){done[k]=v;pending[k]=v;save();renderWeeks();renderDay();push()}
 document.getElementById('sess').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)openSession(b.dataset.s)});
-document.getElementById('sdDone').addEventListener('click',()=>{const k=day+curS,was=!!done[k];setDone(k,!was);if(!was)SD.close();else sdBtn()});
+document.getElementById('sdDone').addEventListener('click',()=>{const was=dayDone(day);if(was){['e','m','t','a'].forEach(k=>{if(done[day+k]){done[day+k]=false;pending[day+k]=false}});setDone(day+'e',false);sdBtn()}else{setDone(day+'e',true);SD.close()}});
 document.getElementById('sdClose').addEventListener('click',()=>SD.close());
 SD.addEventListener('close',stopAll);
 
 
 
+/* Runden abhaken, danach Pause zählen */
+let pzT=null;
+document.addEventListener('click',e=>{const b=e.target.closest('.set');if(!b)return;const a=b.closest('.ue');const all=[...a.querySelectorAll('.set')];const r=+b.dataset.set;
+ all.forEach((x,i)=>x.classList.toggle('ok',i<r));const pz=a.querySelector('.pz');clearInterval(pzT);
+ if(r>=3){pz.textContent='Geschafft! Weiter zur nächsten Übung.';return}
+ let t=PAUSE;const tick=()=>{pz.textContent=t>0?`Pause: noch ${t} Sekunden, dann ${r+1}. Runde`:`Weiter mit der ${r+1}. Runde.`;if(t--<=0)clearInterval(pzT)};tick();pzT=setInterval(tick,1000)});
 const openDlg=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
 {const o=document.getElementById('overDlg');document.getElementById('overOpen').addEventListener('click',()=>openDlg(o));document.getElementById('overClose').addEventListener('click',()=>o.close());o.addEventListener('click',e=>{if(e.target===o)o.close()})}
 {const d=document.getElementById('info');document.getElementById('infoOpen').addEventListener('click',()=>openDlg(d));
