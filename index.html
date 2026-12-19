@@ -161,9 +161,14 @@ html,body{margin:0}
 .days button.today{box-shadow:0 0 0 3px var(--arr)}
 .date{display:block;font:600 17px "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-top:4px}
 .stage{display:flex;flex-direction:column;align-items:flex-start}
-.stage video,.stage svg{width:100%}
-.stage video{order:1;cursor:pointer}.stage .pause{order:2;margin-top:12px}.stage .cap{order:3}.stage svg{order:0}
-.stage.hasv svg{order:4;width:min(60%,300px);margin-top:6px}
+.mw{position:relative;width:100%}.mw video,.mw > svg{width:100%;display:block;cursor:pointer}
+.vw{order:1}.stage .cap{order:3}.sw{order:0}
+.stage.hasv .sw{order:4;width:min(60%,300px);margin-top:8px}.stage.hasv .sw .ovl{display:none}
+.ovl{position:absolute;border:0;background:none;padding:0;cursor:pointer}
+.ovl svg{display:block;width:100%;height:100%;background:none!important;border-radius:0!important;margin:0!important}
+.ovp{left:50%;top:50%;width:clamp(56px,14%,84px);aspect-ratio:1;transform:translate(-50%,-50%)}
+.pz2{left:10px;bottom:10px;width:34px;height:34px}
+.ue.playing .ovp,.ue:not(.playing) .pz2{display:none}
 .nav2{white-space:nowrap}
 @media(max-width:520px){.dots{display:none}.sdFoot{justify-content:space-between}}
 .grow{font-size:16px;margin:8px 0 0;color:var(--ink)}.grow b{color:var(--arr)}
@@ -177,6 +182,13 @@ html,body{margin:0}
 .sdate{display:block;font:700 17px "Atkinson Hyperlegible",sans-serif;color:var(--ink);margin:2px 0 4px}
 .seTx b{font-size:30px}
 .dayhead{justify-content:flex-end}
+.set{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px}
+.set .box{flex:none;width:28px;height:28px;border-radius:7px;border:2.5px solid var(--mut);background:var(--bg);display:grid;place-items:center}
+.set.ok .box{border-color:#fff;background:#fff}
+.set.ok .box::after{content:"";width:7px;height:13px;border:solid var(--arr);border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.nav2:disabled,.main2:disabled{opacity:.35;cursor:not-allowed}
+.hint{font-size:14px;color:var(--mut);white-space:nowrap}
+@media(max-width:520px){.sets{flex-direction:column}.hint{font-size:13px;white-space:normal;text-align:center;flex:1}}
 </style>
 </head>
 <body>
@@ -212,7 +224,7 @@ html,body{margin:0}
 <dialog id="sessDlg" aria-labelledby="sdT">
  <div class="sdHead"><span class="seIc" id="sdIc"></span><div class="sdHt"><h2 id="sdT"></h2><small id="sdSub"></small></div><button class="x" type="button" id="sdClose" aria-label="Schließen">×</button></div>
  <div class="sdBody" id="sdBody"></div>
- <div class="sdFoot"><button class="nav2" type="button" id="sdPrev">‹ zurück</button><span class="dots" id="sdDots" aria-hidden="true"></span><button class="nav2 fwd" type="button" id="sdNext">weiter ›</button><button class="main2" type="button" id="sdDone">Einheit erledigt</button></div>
+ <div class="sdFoot"><button class="nav2" type="button" id="sdPrev">‹ zurück</button><span class="dots" id="sdDots" aria-hidden="true"></span><span class="hint" id="sdHint" hidden>Erst alle 3 Runden abhaken</span><button class="nav2 fwd" type="button" id="sdNext">weiter ›</button><button class="main2" type="button" id="sdDone">Einheit erledigt</button></div>
 </dialog>
 <dialog id="info" aria-labelledby="infoT">
  <div class="dlgHead"><h2 id="infoT">Bevor es losgeht</h2><button class="x" type="button" id="infoClose" aria-label="Schließen">×</button></div>
@@ -573,11 +585,11 @@ function renderDay(){
   return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[posOf(day).k]}</span><span class="seTx"><b>Tag ${day}</b><span class="sdate">${fLong(day)}${day===todayIdx()?' · heute':''}</span><small>${t} ${sub} · ${ids.length} Übungen · ca. ${minOf(day)} Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
 }
 const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top">${n?`<span class="num">Übung ${n} von ${of}</span>`:''}<h3>${u.name}${dose&&u.s===day&&day>1?'<span class="new">neu</span>':''}</h3>${dose?`<span class="dose">${dose}</span>`:`<span class="tag">${u.where} · ab Tag ${u.s}</span>`}</div>
- <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" hidden><b></b><span></span></figcaption></figure>
- <div class="how">${dose?`<p class="where">${u.where}</p><div class="sets" role="group" aria-label="Durchgänge">${[1,2,3].map(r=>`<button type="button" class="set" data-set="${r}">${r}. Runde<small>10×</small></button>`).join('')}</div><p class="pz" aria-live="polite"></p>`:''}<ol>${u.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`;
+ <div class="play"><figure class="stage"><div class="mw vw" hidden><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata"></video><button type="button" class="ovl ovp" aria-label="Abspielen"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(20,24,32,.45)"/><path d="M26 19 L47 32 L26 45Z" fill="#fff"/></svg></button><button type="button" class="ovl pz2" aria-label="Pause"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="rgba(20,24,32,.55)"/><rect x="11" y="9.5" width="3.6" height="13" rx="1" fill="#fff"/><rect x="17.4" y="9.5" width="3.6" height="13" rx="1" fill="#fff"/></svg></button></div><div class="mw sw">${asvg(u)}<button type="button" class="ovl ovp" aria-label="Abspielen"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(20,24,32,.45)"/><path d="M26 19 L47 32 L26 45Z" fill="#fff"/></svg></button><button type="button" class="ovl pz2" aria-label="Pause"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="rgba(20,24,32,.55)"/><rect x="11" y="9.5" width="3.6" height="13" rx="1" fill="#fff"/><rect x="17.4" y="9.5" width="3.6" height="13" rx="1" fill="#fff"/></svg></button></div><figcaption class="cap" hidden><b></b><span></span></figcaption></figure>
+ <div class="how">${dose?`<p class="where">${u.where}</p><div class="sets" role="group" aria-label="Durchgänge">${[1,2,3].map(r=>`<button type="button" class="set" role="checkbox" aria-checked="false" data-set="${r}"><span class="box" aria-hidden="true"></span><span>${r}. Runde<small>10×</small></span></button>`).join('')}</div><p class="pz" aria-live="polite"></p>`:''}<ol>${u.how.map(h=>`<li>${h}</li>`).join('')}</ol><div class="tip">${u.tip}</div></div></div></article>`;
 function wire(root){root.querySelectorAll('video').forEach(v=>{
  if(v.dataset.w)return;v.dataset.w=1;
- const ok=()=>{v.dataset.ok=1;v.hidden=false;v.parentNode.classList.add('hasv')};
+ const ok=()=>{v.dataset.ok=1;v.closest('.vw').hidden=false;v.closest('.stage').classList.add('hasv')};
  if(v.readyState>=2)ok();else v.addEventListener('loadeddata',ok,{once:true})})}
 function renderLib(){
  const lib=document.getElementById('lib');lib.innerHTML=U.map(u=>card(u)).join('');wire(lib);
@@ -620,15 +632,15 @@ function speakTTS(u){if(!TTS)return;try{TTS.cancel();pickVoice();
  const t=new SpeechSynthesisUtterance(`${u.name}. ${u.how.join(' ')} ${u.tip}`);
  t.lang='de-DE';if(voice)t.voice=voice;t.rate=.9;t.pitch=voice&&MALE.test(voice.name)?1:.85;TTS.speak(t)}catch(e){}}
 const hush=()=>{try{if(snd){snd.pause();snd.currentTime=0;snd=null}}catch(e){}try{TTS&&TTS.cancel()}catch(e){}};
-function stopEl(a){playing.delete(a);clocks.delete(a);idleEl(a);const v=vidOf(a);if(v){v.pause();v.currentTime=0}
+function stopEl(a){a.classList.remove('playing');playing.delete(a);clocks.delete(a);idleEl(a);const v=vidOf(a);if(v){v.pause();v.currentTime=0}
  const b=a.querySelector('.pause');if(b){b.textContent='▶ Abspielen';b.setAttribute('aria-pressed','false')}}
 function stopAll(){[...playing].forEach(stopEl);hush()}
 function toggleEl(a){if(playing.has(a)){stopEl(a);hush();return}
- stopAll();playing.add(a);clocks.set(a,0);speak(uOf(a));
+ stopAll();a.classList.add('playing');playing.add(a);clocks.set(a,0);speak(uOf(a));
  const v=vidOf(a);if(v){v.currentTime=0;v.play().catch(()=>{})}
  const b=a.querySelector('.pause');if(b){b.textContent='■ Stopp';b.setAttribute('aria-pressed','true')}
  if(!running){running=true;requestAnimationFrame(t=>{last=t;loop(t)})}}
-document.addEventListener('click',e=>{const a=e.target.closest('.ue');if(!a)return;if(e.target.closest('.pause,.stage svg,.stage video'))toggleEl(a)});
+document.addEventListener('click',e=>{const a=e.target.closest('.ue');if(!a)return;if(e.target.closest('.ovl,.stage video,.stage .sw > svg'))toggleEl(a)});
 const go=d=>{day=Math.max(1,Math.min(21,d));save();renderWeeks();renderDay()};
 document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){go(+b.dataset.d);document.getElementById('overDlg').close()}});
 document.getElementById('prev').addEventListener('click',()=>go(day-1));
@@ -645,7 +657,7 @@ function show(i){stopAll();sdI=Math.max(0,Math.min(sdN-1,i));const b=document.ge
  [...b.children].forEach((c,j)=>c.hidden=j!==sdI);b.scrollTop=0;
  document.getElementById('sdPrev').classList.toggle('sdPrevGhost',sdI===0);
  const last=sdI===sdN-1;document.getElementById('sdNext').hidden=last;document.getElementById('sdDone').hidden=!last;
- document.getElementById('sdDots').innerHTML=Array.from({length:sdN},(_,j)=>`<i class="${j===sdI?'on':''}"></i>`).join('');sdBtn()}
+ document.getElementById('sdDots').innerHTML=Array.from({length:sdN},(_,j)=>`<i class="${j===sdI?'on':''}"></i>`).join('');sdBtn();gate()}
 document.getElementById('sdPrev').addEventListener('click',()=>show(sdI-1));
 document.getElementById('sdNext').addEventListener('click',()=>show(sdI+1));
 function sdBtn(){const ok=dayDone(day);const b=document.getElementById('sdDone');b.textContent=ok?'Erledigt ✓ (zurücknehmen)':'Einheit erledigt';b.classList.toggle('ok',!!ok)}
@@ -657,10 +669,14 @@ SD.addEventListener('close',stopAll);
 
 
 
-/* Runden abhaken (ohne Zeitdruck) */
-document.addEventListener('click',e=>{const b=e.target.closest('.set');if(!b)return;const a=b.closest('.ue');const r=+b.dataset.set;
- a.querySelectorAll('.set').forEach((x,i)=>x.classList.toggle('ok',i<r));
- a.querySelector('.pz').textContent=r>=3?'Geschafft! Weiter zur nächsten Übung.':''});
+/* Runden abhaken: erst wenn alle drei abgehakt sind, geht es weiter */
+const roundsOk=a=>!a||a.querySelectorAll('.set.ok').length===3;
+function gate(){const a=document.querySelector('#sdBody .ue:not([hidden])');const ok=roundsOk(a)||dayDone(day);
+ const n=document.getElementById('sdNext'),d=document.getElementById('sdDone');n.disabled=!ok;d.disabled=!ok;
+ document.getElementById('sdHint').hidden=ok}
+document.addEventListener('click',e=>{const b=e.target.closest('.set');if(!b)return;const a=b.closest('.ue');
+ const on=!b.classList.contains('ok');b.classList.toggle('ok',on);b.setAttribute('aria-checked',on);
+ a.querySelector('.pz').textContent=roundsOk(a)?'Geschafft! Weiter zur nächsten Übung.':'';gate()});
 const openDlg=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
 {const o=document.getElementById('overDlg');document.getElementById('overOpen').addEventListener('click',()=>openDlg(o));document.getElementById('overClose').addEventListener('click',()=>o.close());o.addEventListener('click',e=>{if(e.target===o)o.close()})}
 {const d=document.getElementById('info');document.getElementById('infoOpen').addEventListener('click',()=>openDlg(d));
