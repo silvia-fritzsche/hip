@@ -174,6 +174,9 @@ html,body{margin:0}
 .set small{display:block;font:600 13px Nunito,sans-serif;color:var(--mut);margin-top:2px}
 .set.ok{background:var(--arr);border-color:var(--arr);color:#fff}.set.ok small{color:#fff}
 .pz{font-weight:700;color:var(--arr);min-height:1.5em;margin:0 0 10px}
+.sdate{display:block;font:700 17px "Atkinson Hyperlegible",sans-serif;color:var(--ink);margin:2px 0 4px}
+.seTx b{font-size:30px}
+.dayhead{justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -248,7 +251,7 @@ html,body{margin:0}
 </div></section>
 
 <section class="band"><div class="in">
- <div class="dayhead"><h2 id="dtitle" style="margin:0"></h2><div class="nav"><button id="prev">‹ Vortag</button><button id="next">Nächster Tag ›</button></div></div>
+ <div class="dayhead"><span id="dtitle" hidden></span><div class="nav"><button id="prev">‹ Vortag</button><button id="next">Nächster Tag ›</button></div></div>
  <div class="sess" id="sess"></div>
  <div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div>
  <p class="grow" id="grow"></p>
@@ -563,10 +566,10 @@ function renderWeeks(){
  document.getElementById('pbar').style.width=(full/21*100)+'%';
 }
 function renderDay(){
- document.getElementById('dtitle').innerHTML=`Tag ${day} <small class="date">${fLong(day)}${day===todayIdx()?' · heute':''}</small>`;
+ 
  document.getElementById('prev').disabled=day<=1;document.getElementById('next').disabled=day>=21;
  document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>{const ok=dayDone(day);const neu=ids.some(id=>byId[id].s===day&&day>1);
-  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>${t}</b><small>${ids.length} Übungen · ${sub} · ca. ${minOf(day)} Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
+  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>Tag ${day}</b><span class="sdate">${fLong(day)}${day===todayIdx()?' · heute':''}</span><small>${ids.length} Übungen · ${sub} · ca. ${minOf(day)} Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
 }
 const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top">${n?`<span class="num">Übung ${n} von ${of}</span>`:''}<h3>${u.name}${dose&&u.s===day&&day>1?'<span class="new">neu</span>':''}</h3>${dose?`<span class="dose">${dose}</span>`:`<span class="tag">${u.where} · ab Tag ${u.s}</span>`}</div>
  <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" hidden><b></b><span></span></figcaption></figure>
@@ -628,12 +631,12 @@ document.addEventListener('click',e=>{const a=e.target.closest('.ue');if(!a)retu
 const go=d=>{day=Math.max(1,Math.min(21,d));save();renderWeeks();renderDay()};
 document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){go(+b.dataset.d);document.getElementById('overDlg').close()}});
 document.getElementById('prev').addEventListener('click',()=>go(day-1));
-document.getElementById('grow').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);document.getElementById('dtitle').scrollIntoView({behavior:'smooth'})}});
+document.getElementById('grow').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);document.getElementById('sess').scrollIntoView({behavior:'smooth',block:'center'})}});
 document.getElementById('next').addEventListener('click',()=>go(day+1));
 /* Einheit als großes Fenster */
 const SD=document.getElementById('sessDlg');let curS=null;
 function openSession(k){const P=plan(day).find(x=>x[0]===k);if(!P)return;curS=k;const [,t,sub,ids]=P;
- document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`${t} · Tag ${day}`;document.getElementById('sdSub').textContent=`${fLong(day)} · ${ids.length} Übungen, ca. ${minOf(day)} Minuten`;
+ document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`Tag ${day} · ${fLong(day)}`;document.getElementById('sdSub').textContent=`${ids.length} Übungen · Liegen, Sitzen und Stehen · ca. ${minOf(day)} Minuten`;
  const body=document.getElementById('sdBody');body.innerHTML=ids.map((id,i)=>card(byId[id],doseOf(id),i+1,ids.length)).join('');wire(body);
  sdN=ids.length;show(0);try{SD.showModal()}catch(e){SD.setAttribute('open','')}}
 let sdI=0,sdN=0;
