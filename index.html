@@ -226,7 +226,7 @@ html,body{margin:0}
   <div class="box"><h3>Das braucht ihr</h3><ul>
    <li>Einen festen Stuhl mit Armlehnen, der nicht rollt, am besten an der Wand</li>
    <li>Ein Handtuch zum Rollen und eins zum Falten</li>
-   <li>Ab Tag 15 ein Gymnastikband</li>
+   <li>In Woche 3 ein Gymnastikband</li>
    <li>Feste Hausschuhe oder Turnschuhe</li>
    <li>Im Stehen immer festhalten und am Anfang jemanden dabei haben</li>
   </ul></div>
@@ -504,14 +504,15 @@ const svg=(f,cls='')=>`<svg viewBox="${f.vb||'0 0 200 130'}" role="img" aria-lab
 const reps=(u,d)=>Math.min(u.m,u.b+Math.floor((d-u.s)/2));
 
 /* Eine Einheit pro Tag: Liegen, Sitzen, Stehen gemischt. Jede Übung 3 × 10, nach jeweils 10 eine Pause. */
-const BLOCKS=[
- [1,3,  ['fuss','spann','ferse','sfuss','strecken','zehen','beuge']],
- [4,7,  ['fdruck','spann','seite','marsch','strecken','hinten','beuge']],
- [8,10, ['laenge','kipp','bruecke','adduk','marsch','khoch','tipp']],
- [11,14,['laenge','bruecke','sbeug','adduk','khoch','fpo']],
- [15,17,['bruecke','sbeug','sheb','band','abspreizen','fpo']],
- [18,21,['bruecke','sheb','sstreck','band','aufstehen','abspreizen']]
+/* Jeden Tag eine Position: Sitzen, Stehen oder Liegen. Pro Woche werden die Übungen anspruchsvoller. */
+const POS=[
+ {k:'m',t:'Im Liegen',sub:'im Bett',w:[['fuss','spann','ferse','seite','fdruck','kipp'],['spann','laenge','kipp','bruecke','fdruck','sbeug'],['laenge','bruecke','sbeug','sheb','sstreck','kipp']]},
+ {k:'t',t:'Im Sitzen',sub:'auf einem festen Stuhl, nicht zu tief',w:[['sfuss','sferse','strecken','marsch','adduk'],['sfuss','sferse','strecken','marsch','adduk','aufstehen'],['sferse','strecken','marsch','adduk','band','aufstehen']]},
+ {k:'a',t:'Im Stehen',sub:'am Stuhl, immer festhalten',w:[['zehen','gewicht','beuge','hinten','khoch'],['zehen','beuge','khoch','tipp','fpo','hinten'],['zehen','beuge','khoch','tipp','fpo','abspreizen']]}
 ];
+/* Wochenmuster: viel Sitzen und Stehen, Liegen nur einmal pro Woche (Tag 4) */
+const WEEK=[1,2,1,0,2,1,2];
+const posOf=d=>POS[WEEK[(d-1)%7]];
 const PAUSE=30;
 const HOLDS={spann:5,bruecke:3,adduk:5,band:5,sferse:2};
 const ALT=['ferse','fdruck','seite','laenge','strecken','marsch'];
@@ -519,10 +520,10 @@ const ONE=['sbeug','sheb','sstreck','khoch','tipp','fpo','abspreizen','hinten'];
 const FAST=['fuss','kipp','sfuss','zehen'];
 const doseOf=id=>'3 × 10'+(HOLDS[id]?`, je ${HOLDS[id]} Sek. halten`:'')+(ALT.includes(id)?', abwechselnd links und rechts':'')+(ONE.includes(id)?', mit dem operierten Bein':'');
 const secOf=id=>30*(HOLDS[id]?HOLDS[id]+2:FAST.includes(id)?2:3)+2*PAUSE+20;
-const idsOf=d=>(BLOCKS.find(b=>d>=b[0]&&d<=b[1])||BLOCKS[0])[2];
+const idsOf=d=>posOf(d).w[Math.min(2,Math.floor((d-1)/7))];
 const minOf=d=>Math.max(5,Math.round(idsOf(d).reduce((a,id)=>a+secOf(id),0)/60/5)*5);
-U.forEach(u=>{const b=BLOCKS.find(b=>b[2].includes(u.id));if(b)u.s=b[0]});
-function plan(d){return [['e','Tägliche Einheit','Liegen, Sitzen und Stehen',idsOf(d)]]}
+U.forEach(u=>{for(let d=1;d<=21;d++)if(idsOf(d).includes(u.id)){u.s=d;break}});
+function plan(d){const P=posOf(d);return [['e',P.t,P.sub,idsOf(d)]]}
 const dayDone=d=>!!done[d+'e']||['m','t','a'].every(k=>done[d+k]);
 const ICON={
  e:`<svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="var(--sky)"/><circle cx="22" cy="22" r="10" fill="var(--sun)"/></svg>`,
@@ -544,9 +545,9 @@ const fLong=d=>dOf(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',m
 const fShort=d=>dOf(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}).replace(',','');
 const fDM=d=>dOf(d).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
 const todayIdx=()=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((t-START)/864e5)+1};
-const WK=[['Woche 1: Wieder in Gang kommen','Leichte Übungen im Liegen, Sitzen und Stehen.',1],
- ['Woche 2: Mehr Kraft','Neue Übungen im Liegen, mit dem Handtuch und im Stehen.',8],
- ['Woche 3: Seitenlage und Gymnastikband','Übungen in der Seitenlage, mit dem Band und Aufstehen.',15]];
+const WK=[['Woche 1: Wieder in Gang kommen','Leichte Übungen. Jeden Tag eine Position: meist Sitzen oder Stehen, einmal pro Woche Liegen.',1],
+ ['Woche 2: Mehr Kraft','Neu: Brücke, Seitenlage, Aufstehen, Bein nach hinten tippen und Ferse zum Po.',8],
+ ['Woche 3: Kraft und Gleichgewicht','Neu: mehr Seitenlage, das Gymnastikband und Bein zur Seite heben.',15]];
 
 function renderWeeks(){
  const td=todayIdx();
@@ -569,7 +570,7 @@ function renderDay(){
  
  document.getElementById('prev').disabled=day<=1;document.getElementById('next').disabled=day>=21;
  document.getElementById('sess').innerHTML=plan(day).map(([k,t,sub,ids])=>{const ok=dayDone(day);const neu=ids.some(id=>byId[id].s===day&&day>1);
-  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[k]}</span><span class="seTx"><b>Tag ${day}</b><span class="sdate">${fLong(day)}${day===todayIdx()?' · heute':''}</span><small>${ids.length} Übungen · ${sub} · ca. ${minOf(day)} Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
+  return `<button class="se${ok?' ok':''}" type="button" data-s="${k}"><span class="seIc">${ICON[posOf(day).k]}</span><span class="seTx"><b>Tag ${day}</b><span class="sdate">${fLong(day)}${day===todayIdx()?' · heute':''}</span><small>${t} ${sub} · ${ids.length} Übungen · ca. ${minOf(day)} Minuten</small>${neu?'<small><em>mit neuer Übung</em></small>':''}</span><span class="seSt" aria-label="${ok?'erledigt':'öffnen'}">${ok?'✓':'›'}</span></button>`}).join('');
 }
 const card=(u,dose,n,of)=>`<article class="ue" data-ue="${u.id}"><div class="top">${n?`<span class="num">Übung ${n} von ${of}</span>`:''}<h3>${u.name}${dose&&u.s===day&&day>1?'<span class="new">neu</span>':''}</h3>${dose?`<span class="dose">${dose}</span>`:`<span class="tag">${u.where} · ab Tag ${u.s}</span>`}</div>
  <div class="play"><figure class="stage"><video src="videos/${u.id}.mp4" muted playsinline loop preload="metadata" hidden></video>${asvg(u)}<figcaption class="cap" hidden><b></b><span></span></figcaption></figure>
@@ -636,7 +637,7 @@ document.getElementById('next').addEventListener('click',()=>go(day+1));
 /* Einheit als großes Fenster */
 const SD=document.getElementById('sessDlg');let curS=null;
 function openSession(k){const P=plan(day).find(x=>x[0]===k);if(!P)return;curS=k;const [,t,sub,ids]=P;
- document.getElementById('sdIc').innerHTML=ICON[k];document.getElementById('sdT').textContent=`Tag ${day} · ${fLong(day)}`;document.getElementById('sdSub').textContent=`${ids.length} Übungen · Liegen, Sitzen und Stehen · ca. ${minOf(day)} Minuten`;
+ document.getElementById('sdIc').innerHTML=ICON[posOf(day).k];document.getElementById('sdT').textContent=`Tag ${day} · ${fLong(day)}`;document.getElementById('sdSub').textContent=`${t} ${sub} · ${ids.length} Übungen · ca. ${minOf(day)} Minuten`;
  const body=document.getElementById('sdBody');body.innerHTML=ids.map((id,i)=>card(byId[id],doseOf(id),i+1,ids.length)).join('');wire(body);
  sdN=ids.length;show(0);try{SD.showModal()}catch(e){SD.setAttribute('open','')}}
 let sdI=0,sdN=0;
