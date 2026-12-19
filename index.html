@@ -205,7 +205,7 @@ html,body{margin:0}
   <div class="banner" id="demo" hidden>Testmodus: Die Anmeldung ist noch nicht eingerichtet. Häkchen werden nur auf diesem Gerät gespeichert.</div>
   <h1>Hüft-Übungsplan für 21&nbsp;Tage</h1>
   <p class="lead">Für die Zeit bis zur nächsten Physiotherapie. Es geht ganz leicht los und wird jeden zweiten Tag ein kleines bisschen mehr.</p>
-  <div class="keys"><div><b>21</b>Tage, 18.12. bis 7.1.</div><div><b>1</b>Einheit am Tag, ca. 20 Minuten</div><div><b>3 × 10</b>pro Übung, mit Pausen</div></div>
+  <div class="keys"><div><b>21</b>Tage, 18.12. bis 7.1.</div><div><b>1</b>Einheit am Tag, ca. 20 Minuten</div><div><b>3 × 10</b>pro Übung, mit kurzen Pausen</div></div>
  </div></div>
 </header>
 
@@ -218,7 +218,7 @@ html,body{margin:0}
  <div class="dlgHead"><h2 id="infoT">Bevor es losgeht</h2><button class="x" type="button" id="infoClose" aria-label="Schließen">×</button></div>
  <div class="cols">
   <div class="box"><h3>So wird geübt</h3><ul>
-   <li>Jede Übung 3 × 10 Mal. Nach jeweils 10 Wiederholungen etwa 30 Sekunden Pause.</li>
+   <li>Jede Übung 3 × 10 Mal. Nach jeweils 10 Wiederholungen kurz ausruhen, so lange wie nötig.</li>
    <li>Langsam üben und ruhig weiteratmen, nie die Luft anhalten.</li>
    <li>Leichtes Ziehen ist in Ordnung. Bei Schmerzen aufhören. Ist es noch zu viel, erst einmal nur 2 × 10 machen.</li>
    <li>Ein schlechter Tag? Den Tag einfach wiederholen, statt weiterzugehen.</li>
@@ -657,12 +657,10 @@ SD.addEventListener('close',stopAll);
 
 
 
-/* Runden abhaken, danach Pause zählen */
-let pzT=null;
-document.addEventListener('click',e=>{const b=e.target.closest('.set');if(!b)return;const a=b.closest('.ue');const all=[...a.querySelectorAll('.set')];const r=+b.dataset.set;
- all.forEach((x,i)=>x.classList.toggle('ok',i<r));const pz=a.querySelector('.pz');clearInterval(pzT);
- if(r>=3){pz.textContent='Geschafft! Weiter zur nächsten Übung.';return}
- let t=PAUSE;const tick=()=>{pz.textContent=t>0?`Pause: noch ${t} Sekunden, dann ${r+1}. Runde`:`Weiter mit der ${r+1}. Runde.`;if(t--<=0)clearInterval(pzT)};tick();pzT=setInterval(tick,1000)});
+/* Runden abhaken (ohne Zeitdruck) */
+document.addEventListener('click',e=>{const b=e.target.closest('.set');if(!b)return;const a=b.closest('.ue');const r=+b.dataset.set;
+ a.querySelectorAll('.set').forEach((x,i)=>x.classList.toggle('ok',i<r));
+ a.querySelector('.pz').textContent=r>=3?'Geschafft! Weiter zur nächsten Übung.':''});
 const openDlg=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
 {const o=document.getElementById('overDlg');document.getElementById('overOpen').addEventListener('click',()=>openDlg(o));document.getElementById('overClose').addEventListener('click',()=>o.close());o.addEventListener('click',e=>{if(e.target===o)o.close()})}
 {const d=document.getElementById('info');document.getElementById('infoOpen').addEventListener('click',()=>openDlg(d));
